@@ -74,10 +74,33 @@ Si el CRC32 no coincide, casi seguro que la ROM de partida no era la USA, o que 
 
 ## Cómo se juega
 
-- **Emulador**: hecho y probado en **[BizHawk](https://tasvideos.org/BizHawk) 2.11.1**. Tiene que ser un emulador que admita
-  el chip SVP.
+- **Emulador**: tiene que admitir el chip SVP. Probado en PC (Windows) con estos:
+
+  | Emulador | Resultado |
+  |---|---|
+  | [BizHawk](https://tasvideos.org/BizHawk) 2.11.1 | Funciona (es donde está hecho y más probado) |
+  | RetroArch, núcleo **Genesis Plus GX** | Funciona (intro y carrera en Big Forest) |
+  | RetroArch, núcleo **PicoDrive** | Funciona (intro y carrera en Big Forest) |
+  | MAME 0.289 | Arranca y entra en carrera |
+
+  En móviles, consolas portátiles y consola real no está probado.
 - **Controles**: los del juego original. Con el mando de 6 botones, **X, Y y Z** cambian la cámara.
 - Al arrancar, el logo del canal sale con «HACK v0.9». Si lo ves, el parche está bien puesto.
+
+## Si no te funciona
+
+**Pantalla negra o imagen rota** casi siempre es la ROM de partida: el programa de parches no avisa si no es la buena.
+
+1. **Mira el CRC32 de tu ROM antes de parchear**: tiene que ser `7E1A324A`.
+   [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) te lo enseña al cargarla.
+2. **Que sea la USA.** Con la europea o la japonesa no funciona.
+3. **Que esté en `.md`, `.bin` o `.gen`, no en `.smd`.** El `.smd` guarda los datos en otro orden: el parche se aplica sin
+   error y el juego se queda en negro.
+4. **Parte de una ROM sin tocar**, sin otros parches. Después de aplicar este, el CRC32 tiene que ser `87114415`.
+5. **Prueba el Virtua Racing original en el mismo emulador.** Si tampoco va, ese emulador no admite el chip SVP.
+
+Si los dos CRC32 coinciden y sigue sin ir, abre un *issue* o escríbelo en los comentarios del vídeo: qué emulador y qué
+aparato usas, y qué sale en pantalla.
 
 ## Lo que hay que saber
 
@@ -119,9 +142,19 @@ will not work. There are no ROMs here, and no links to any.
 [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) (in your browser), Lunar IPS or Floating IPS. The patched ROM
 should have CRC32 `87114415`.
 
-**Tested** in BizHawk 2.11.1 only. It has **not** been tested on real hardware, and finishing a full race still has to be
+**Tested** on Windows in BizHawk 2.11.1, RetroArch (**Genesis Plus GX** and **PicoDrive** cores) and MAME 0.289. Phones and
+handhelds are untested. It has **not** been tested on real hardware, and finishing a full race still has to be
 checked by actually playing one. Free Run and 2-player mode keep the original HUD, cars and speed. If you try it on a real
 console, please let me know.
+
+**Not working?** A black screen or broken graphics almost always means the wrong source ROM, and patchers will not warn you:
+
+1. Check the CRC32 **before** patching: it must be `7E1A324A` (Rom Patcher JS shows it when you load the ROM).
+2. It must be the **USA** version, in `.md`, `.bin` or `.gen` format, **not `.smd`**, and with no other patches applied.
+3. After patching, the CRC32 must be `87114415`.
+4. Try the original Virtua Racing in the same emulator. If that fails too, the emulator does not support the SVP chip.
+
+If both CRC32 values match and it still fails, open an issue with your emulator, your device and what you see on screen.
 
 Virtua Racing © SEGA. This is a free fan project, not affiliated with SEGA. You may share the `.ips` file freely and free of
 charge, crediting the channel.
