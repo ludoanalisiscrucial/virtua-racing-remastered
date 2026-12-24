@@ -1,0 +1,48 @@
+# Las fuentes del parche
+
+Todo lo que hace falta para volver a construir `Virtua_Racing_Remastered_v0.9.ips`. Sale idéntico, byte a byte.
+
+*Everything needed to rebuild the patch, byte for byte. Comments are in Spanish.*
+
+## Construirlo
+
+Necesitas tu ROM de **Virtua Racing (USA)**, Python 3 con `numpy` y [SGDK](https://github.com/Stephane-D/SGDK) para Windows
+(probado con la 2.11; solo se usan su ensamblador y su enlazador de 68000).
+
+```
+python construir.py "Virtua Racing (USA).md" --salida salida --sgdk C:\ruta\a\sgdk
+```
+
+En `salida` quedan `vr_20fps.ips`, el parche, y `vr_20fps.bin`, la ROM parcheada, que es solo para probar: **no se comparte**.
+
+## Qué es cada archivo
+
+| Archivo | Qué hace |
+|---|---|
+| `veinte.s` | El corazón del parche, en ensamblador de 68000: el ritmo de 20 imágenes por segundo, la interpolación, la distancia de dibujado, el cielo, el suelo, el marcador, la intro… Lleva también los cambios sueltos del programa del SVP |
+| `construir.py` | Ensambla todo, comprueba que la ROM es la buena y escribe el `.ips` |
+| `pintado.py` | Genera el pintado de polígonos nuevo para el SVP: la misma imagen con un 40 % menos de instrucciones |
+| `ssp.py` | Ensamblador mínimo del SSP1601, el procesador del SVP |
+| `coches.py` | Los modelos: monoplazas, cabina, manos y volante |
+| `bolos.py` | La escena de los bolos |
+| `mapa.py` | El mapa del circuito, a partir de los dibujos de tu ROM |
+| `logo.py`, `cartela.py`, `choque.py` | El logo, el rótulo REMASTERED y el sonido del choque. Se lanzan a mano solo si cambias algo (los dos primeros piden también `Pillow`) |
+
+`pintado.s`, `coches.s`, `bolos.s` y `mapa.s` se generan al construir y no están aquí. `mapa.s` y parte de `pintado.s` salen de
+la ROM de cada uno.
+
+## Las herramientas de medida (`../medir/`)
+
+Con ellas se vio qué frenaba al juego. Son herramientas de taller, sin pulir.
+
+| Archivo | Para qué |
+|---|---|
+| `mame_vr.ps1` | Lanza MAME con uno de los scripts `.lua` y, si hace falta, su depurador |
+| `*.lua` | Imágenes por segundo, línea en la que acaba cada trabajo, trazas del 68000 y del SVP, RAM libre, copias a la pantalla (`vr_dma.lua`, para BizHawk) |
+| `analizar.py`, `fases_svp.py`, `ocupado_68k.py`, `llamadas.py`, `ver_*.py` | Leen lo que sacan los scripts y lo resumen |
+| `svp/vrsim.c` | Simulador del SVP: ejecuta el programa del chip sobre volcados de su memoria, sin emulador, y cuenta instrucciones |
+| `svp/compara.py`, `svp/azar.py` | Comparan dos versiones con `vrsim`: el coste, los píxeles que cambian y si algo se cuelga con datos estropeados |
+| `svp/des.py`, `svp/img.py` | Desensamblan el SSP1601 y pasan a imagen lo que ha pintado el chip |
+| `svp/biz_vol.lua`, `svp/biz_volm.lua` | Sacan los volcados con BizHawk. No van incluidos: llevan datos del juego |
+
+`vrsim.c` se compila con cualquier gcc: `gcc -O2 -o svp/vrsim.exe svp/vrsim.c`.

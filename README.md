@@ -61,6 +61,8 @@ Por favor, no pidáis la ROM ni compartáis la ya parcheada.
 3. Aplica el parche con cualquier programa de parches IPS:
    - En el navegador, sin instalar nada: **[Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/)**. Eliges la ROM,
      eliges el `.ips` y pulsas *Apply patch*.
+   - Con Python 3: **[`parchear.py`](parchear.py)**, incluido aquí. Comprueba que tu ROM es la buena antes de aplicar nada y
+     guarda el resultado en un archivo nuevo: `python parchear.py "Virtua Racing (USA).md"`.
    - En Windows: **Lunar IPS** o **Floating IPS (Flips)**. *Apply IPS Patch* → el `.ips` → tu copia de la ROM.
 4. Comprueba el resultado, si quieres ir sobre seguro:
 
@@ -114,10 +116,43 @@ aparato usas, y qué sale en pantalla.
 ¿Has encontrado un fallo? Abre un *issue* aquí o escríbelo en los comentarios del vídeo, con el circuito, la cámara y el
 tiempo de vuelta que marcaba la pantalla.
 
+## Cómo está hecho
+
+Aquí está también **el código del parche**, para quien quiera curiosear, aprender o mejorarlo:
+
+| Carpeta o archivo | Qué hay |
+|---|---|
+| [`fuente/`](fuente/LEEME.md) | El código del parche y cómo construirlo. Sale idéntico al `.ips` publicado |
+| [`medir/`](fuente/LEEME.md#las-herramientas-de-medida-medir) | Las herramientas con las que se midió el juego, incluido un simulador del chip SVP |
+| [`parchear.py`](parchear.py) | El programa para aplicar el parche |
+
+No partimos de ninguna decompilación: el juego se ha estudiado desensamblando la ROM original. Ni ese desensamblado ni ningún
+dato sacado de la ROM están aquí.
+
+**Herramientas y proyectos de otros que nos han servido** (no van incluidos, cada uno tiene su licencia):
+
+| Proyecto | Para qué |
+|---|---|
+| [SGDK](https://github.com/Stephane-D/SGDK), de Stephane Dallongeville | Su ensamblador y su desensamblador de 68000 |
+| [w64devkit](https://github.com/skeeto/w64devkit), de Chris Wellons | El gcc con el que se compila el simulador del SVP |
+| [BizHawk](https://github.com/TASEmulators/BizHawk), con el núcleo [Genesis Plus GX](https://github.com/ekeeke/Genesis-Plus-GX) | Probar y medir la velocidad |
+| [MAME](https://github.com/mamedev/mame) | Su depurador, para trazar el 68000 y el SVP |
+| [ssp16as](https://github.com/mikewolak/ssp16as), de Mike Wolak | Ensamblador y desensamblador del SSP1601, para aprender cómo se programa el chip |
+| [svp-lara-cart](https://github.com/mikewolak/svp-lara-cart) y [svp-mandelcam](https://github.com/mikewolak/svp-mandelcam), de Mike Wolak | Dos cartuchos hechos desde cero para el SVP: de ahí salieron las primeras pruebas, antes del parche |
+| [svpdoc](https://notaz.gp2x.de/docs/svpdoc.txt), de Grazvydas Ignotas (notaz), y el trabajo pionero de Tasco Deluxe | La documentación del SVP |
+
+## Hecho con IA
+
+El código de este parche está hecho con inteligencia artificial: **[Claude](https://claude.com/claude-code)** (Anthropic) y
+**[ChatGPT](https://chatgpt.com)** (OpenAI). La idea, las decisiones y las pruebas con el mando en la mano son de
+LudoAnálisis Crucial.
+
 ## Créditos
 
 - **Virtua Racing** © SEGA. Este parche es un proyecto de aficionado, gratis y sin relación con SEGA.
 - Parche: **LudoAnálisis Crucial**, 2026. Puedes compartir el `.ips` libremente y sin cobrar, citando el canal.
+- Código escrito con **Claude** (Anthropic) y **ChatGPT** (OpenAI).
+- Tipografía del logo: **Bangers**, de Vernon Adams (SIL Open Font License).
 - La chispa fue **Super Virtua Racing**, el port para Super Nintendo de
   [Retro Lab Conversion](https://www.youtube.com/watch?v=vy7iIT-QkQI), y vuestros comentarios pidiendo la
   revancha.
@@ -139,7 +174,8 @@ chip). Same cartridge, same chip, but smoother, with a longer draw distance, mor
 will not work. There are no ROMs here, and no links to any.
 
 **How to patch**: download `Virtua_Racing_Remastered_v0.9.ips` and apply it to a copy of your ROM with
-[Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) (in your browser), Lunar IPS or Floating IPS. The patched ROM
+[Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) (in your browser), Lunar IPS or Floating IPS, or with the included
+`parchear.py` (Python 3), which checks your ROM first. The patched ROM
 should have CRC32 `87114415`.
 
 **Tested** on Windows in BizHawk 2.11.1, RetroArch (**Genesis Plus GX** and **PicoDrive** cores) and MAME 0.289. Phones and
@@ -155,6 +191,14 @@ console, please let me know.
 4. Try the original Virtua Racing in the same emulator. If that fails too, the emulator does not support the SVP chip.
 
 If both CRC32 values match and it still fails, open an issue with your emulator, your device and what you see on screen.
+
+**Source code**: the patch source is in [`fuente/`](fuente/LEEME.md) and rebuilds the published `.ips` byte for byte; the
+profiling tools, including an SVP simulator, are in `medir/` (comments in Spanish). No decompilation was used: the game was
+studied by disassembling the original ROM, and neither that disassembly nor any ROM data is included. Third-party tools and
+references are linked in the table [above](#cómo-está-hecho).
+
+**Made with AI**: the code was written with **Claude** (Anthropic) and **ChatGPT** (OpenAI). The idea, the decisions and the
+hands-on testing are by LudoAnálisis Crucial.
 
 Virtua Racing © SEGA. This is a free fan project, not affiliated with SEGA. You may share the `.ips` file freely and free of
 charge, crediting the channel.

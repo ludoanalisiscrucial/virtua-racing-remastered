@@ -1,0 +1,25 @@
+# ROMs, y lo que se genera al construir (parte sale de la ROM): no se sube
+*.md.bak
+*.bin
+*.gen
+*.smd
+*.32x
+*.sfc
+*.zip
+*Virtua Racing*.md
+/fuente/pintado.s
+/fuente/coches.s
+/fuente/bolos.s
+/fuente/mapa.s
+/fuente/salida/
+/fuente/veinte.o
+/fuente/veinte.elf
+/fuente/veinte.ld
+/fuente/veinte.lst
+/fuente/veinte.srec
+/fuente/vr_20fps.*
+/medir/svp/vol/
+/medir/svp/c_*/
+/medir/svp/azar/
+*.exe
+__pycache__/
