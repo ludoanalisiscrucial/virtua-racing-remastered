@@ -96,7 +96,7 @@ tiempo de vuelta que marcaba la pantalla.
 - **Virtua Racing** © SEGA. Este parche es un proyecto de aficionado, gratis y sin relación con SEGA.
 - Parche: **LudoAnálisis Crucial**, 2026. Puedes compartir el `.ips` libremente y sin cobrar, citando el canal.
 - La chispa fue **Super Virtua Racing**, el port para Super Nintendo de
-  [Retro Lab Conversion](https://github.com/retrolabconversion/rlc-releases/releases), y vuestros comentarios pidiendo la
+  [Retro Lab Conversion](https://www.youtube.com/watch?v=vy7iIT-QkQI), y vuestros comentarios pidiendo la
   revancha.
 
 ---
