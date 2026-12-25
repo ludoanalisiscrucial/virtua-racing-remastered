@@ -35,7 +35,7 @@ q.o("PMC = #0x8038; PMC = #0x081C; PM4 = -; cmp ##74; braZ pista")
 q.o("PM4 = #0; PM4 = #0; PM4 = #0; PMC = #0x8049; PMC = #0x081C; PM4 = -; PM4 = #0x01C5; PMC = #0x8055; PMC = #0x081C; PM4 = -; PM4 = #0x01C2; ret")
 q.l("pista")
 q.o("PM4 = #0x4800; PM4 = #caras; PM4 = #0; PMC = #0x8049; PMC = #0x081C; PM4 = -; PM4 = #cuatro; PMC = #0x8055; PMC = #0x081C; PM4 = -; PM4 = #tres; ret")
-q.l("caras"); q.o("A = b11; A |= #0xFFBF; A ^= #0x0040; A &= aEC; aEC = A; ret")
+q.l("caras"); q.o("A = b11; A &= #0x0040; braZ una; A = aEC; A &= #0xFFBF; aEC = A"); q.l("una"); q.o("ret")   # solo con formas que ya usa SEGA
 q.l("cuatro"); q.o("call 0x01C5; A = aEF; A &= -; callNZ 0x9EA0; ret")
 q.l("tres"); q.o("call 0x01C2; A = aEF; A &= -; callNZ 0x9F00; ret")
 pon(q, 0x7B80)

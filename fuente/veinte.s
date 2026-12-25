@@ -426,6 +426,13 @@ polp:
         .section .p02d56e,"ax"          | cmpi.b #26,$D864 / bne (8 bytes): espera a las líneas 8-15 en la pantalla de SEGA
         jsr     espera26
         nop
+        | Estado 4 (el SVP ha acabado tarde): VR no llama a quien atiende START y el cambio de pantalla; eso solo lo hacía el estado 3.
+        | En el original no se nota (sus últimas imágenes son ligeras), pero con nuestra escena y el chip lento de una consola el estado 3 no
+        | lo pilla nunca acabado y la pantalla no terminaba jamás (cuelgue tras los bolos, v0.9 y v0.95)
+        .section .p02d6a8,"ax"          | pantalla de SEGA: move.w #0,$D8DE (6 bytes)
+        jsr     tarde_sega
+        .section .p0338e0,"ax"          | bucle de $3371C: lo mismo
+        jsr     tarde_otro
         | la misma espera en los demás modos (Free Run, 2 jugadores, repetición, menús...): la rutina `espera` de abajo tarda unos ciclos
         | más que la de VR y la ventana de 8 líneas se perdía por muy poco (la repetición iba un 20 % más lenta)
         .section .p024d2e,"ax"
@@ -2411,6 +2418,12 @@ espera26:
         bcs.s   espera26
         rts
         .section .p0ea800,"ax"          | (aparte: .nuevo está lleno)
+tarde_sega:
+        clr.w   0xFFFFD8DE.w
+        jmp     0x2D7F2
+tarde_otro:
+        clr.w   0xFFFFD8DE.w
+        jmp     0x338EE
 | logo_canal: el logo de LudoAnálisis Crucial, entre la pantalla de SEGA y la intro. Va en el sitio de la rutina de
 | pantalla ($FF0002) y se queda aquí hasta acabar; sale del blanco del choque (o del negro, si se ha pulsado START)
 logo_canal:

@@ -1,6 +1,6 @@
 # Las fuentes del parche
 
-Todo lo que hace falta para volver a construir los dos parches de prueba de la v0.95. Salen idénticos, byte a byte. (El código de la
+Todo lo que hace falta para volver a construir `Virtua_Racing_Remastered_v0.96.ips`. Sale idéntico, byte a byte. (El código de la
 v0.9 está en la etiqueta [`v0.9`](../../../tree/v0.9).)
 
 *Everything needed to rebuild the patch, byte for byte. Comments are in Spanish.*
@@ -14,14 +14,15 @@ Necesitas tu ROM de **Virtua Racing (USA)**, Python 3 con `numpy` y [SGDK](https
 python construir.py "Virtua Racing (USA).md" --salida salida --sgdk C:\ruta\a\sgdk
 ```
 
-En `salida` quedan `vr_20fps.ips`, el parche para **emulador**, y `vr_20fps.bin`, la ROM parcheada, que es solo para probar: **no se
-comparte**. El de **consola real** sale de un segundo paso:
+En `salida` queda `vr_20fps.bin`, una ROM intermedia. El parche publicado sale de un segundo paso:
 
 ```
 python consola.py "Virtua Racing (USA).md" salida/vr_20fps.bin salida/vr_consola.bin
 ```
 
-Escribe también `vr_consola.ips`. Un emulador cobra lo mismo por ejecutar el programa del SVP desde su memoria interna que desde el
+Escribe también `vr_consola.ips`, **el parche que se publica**. Las ROM parcheadas son solo para probar: **no se comparten**.
+
+Un emulador cobra lo mismo por ejecutar el programa del SVP desde su memoria interna que desde el
 cartucho; la consola, no. Por eso ahí el trabajo pesado vuelve al programa de SEGA, que corre en la memoria interna.
 
 ## Qué es cada archivo
@@ -30,7 +31,7 @@ cartucho; la consola, no. Por eso ahí el trabajo pesado vuelve al programa de S
 |---|---|
 | `veinte.s` | El corazón del parche, en ensamblador de 68000: el ritmo de 20 imágenes por segundo, la interpolación, la distancia de dibujado, el cielo, el suelo, el marcador, la intro… Lleva también los cambios sueltos del programa del SVP |
 | `construir.py` | Ensambla todo, comprueba que la ROM es la buena y escribe el `.ips` |
-| `consola.py` | El segundo paso: la versión ligera para consola real |
+| `consola.py` | El segundo paso: devuelve el trabajo pesado del SVP a su memoria interna |
 | `pintado.py` | Genera el pintado de polígonos nuevo para el SVP: la misma imagen con un 40 % menos de instrucciones |
 | `ssp.py` | Ensamblador mínimo del SSP1601, el procesador del SVP |
 | `coches.py` | Los modelos: monoplazas, cabina, manos y volante |
