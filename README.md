@@ -152,6 +152,8 @@ LudoAnálisis Crucial.
 - **Virtua Racing** © SEGA. Este parche es un proyecto de aficionado, gratis y sin relación con SEGA.
 - Parche: **LudoAnálisis Crucial**, 2026. Puedes compartir el `.ips` libremente y sin cobrar, citando el canal.
 - Código escrito con **Claude** (Anthropic) y **ChatGPT** (OpenAI).
+- Licencia del código (`fuente/`, `medir/` y `parchear.py`): **MIT** (archivo [`LICENSE`](LICENSE)). No cubre el juego, que es de
+  SEGA, ni el logo del canal, ni la tipografía.
 - Tipografía del logo: **Bangers**, de Vernon Adams (SIL Open Font License).
 - La chispa fue **Super Virtua Racing**, el port para Super Nintendo de
   [Retro Lab Conversion](https://www.youtube.com/watch?v=vy7iIT-QkQI), y vuestros comentarios pidiendo la
@@ -196,6 +198,9 @@ If both CRC32 values match and it still fails, open an issue with your emulator,
 profiling tools, including an SVP simulator, are in `medir/` (comments in Spanish). No decompilation was used: the game was
 studied by disassembling the original ROM, and neither that disassembly nor any ROM data is included. Third-party tools and
 references are linked in the table [above](#cómo-está-hecho).
+
+**License**: our code (`fuente/`, `medir/` and `parchear.py`) is under the [MIT License](LICENSE). It does not cover the game, which
+belongs to SEGA, the channel logo or the font.
 
 **Made with AI**: the code was written with **Claude** (Anthropic) and **ChatGPT** (OpenAI). The idea, the decisions and the
 hands-on testing are by LudoAnálisis Crucial.
