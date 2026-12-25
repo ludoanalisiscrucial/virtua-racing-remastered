@@ -1,7 +1,8 @@
 <table><tr>
 <td><a href="https://www.youtube.com/@ludoanalisiscrucial"><img src="recursos/logo-ludoanalisis-crucial.png" width="64" alt="LudoAnálisis Crucial"></a></td>
 <td>Un parche de <b><a href="https://www.youtube.com/@ludoanalisiscrucial">LudoAnálisis Crucial</a></b>, el canal de análisis técnico de videojuegos retro.<br>
-🎬 <a href="https://youtu.be/Pp9xHAihj94">Ver el vídeo: Virtua Racing REMASTERED, el ContraAtaque de Mega Drive</a> · 📺 <a href="https://www.youtube.com/@ludoanalisiscrucial?sub_confirmation=1">Suscríbete al canal</a></td>
+🎬 <a href="https://youtu.be/Pp9xHAihj94">Ver el vídeo: Virtua Racing REMASTERED, el ContraAtaque de Mega Drive</a> · 📺 <a href="https://www.youtube.com/@ludoanalisiscrucial?sub_confirmation=1">Suscríbete al canal</a><br>
+💬 <a href="https://t.me/ludoanalisiscrucial">Comunidad en Telegram</a> · <a href="https://t.me/ludoanalisiscrucial/3">tema de Virtua Racing</a></td>
 </tr></table>
 
 # Virtua Racing Remastered (Mega Drive / Genesis) · v0.96
@@ -17,9 +18,9 @@ fluidez, más distancia de dibujado, coches con más detalle y la pantalla despe
 
 ---
 
-## 🆕 v0.96: una sola versión, para emulador y para consola
+## 🆕 v0.96: correcciones
 
-**[Descargar `Virtua_Racing_Remastered_v0.96.ips`](Virtua_Racing_Remastered_v0.96.ips)** · sustituye a la v0.9 y a las dos v0.95 de prueba.
+**[Descargar `Virtua_Racing_Remastered_v0.96.ips`](Virtua_Racing_Remastered_v0.96.ips)** · la misma para emulador y para consola. Sustituye a las anteriores.
 
 - **Mucho más ligera para el chip SVP.** Nos contasteis que en consola real la carrera de la v0.9 no funcionaba. Ahora el trabajo
   pesado corre en la memoria rápida del chip, como en el original.
@@ -27,16 +28,16 @@ fluidez, más distancia de dibujado, coches con más detalle y la pantalla despe
 - **Free Run remasterizado**: con la fluidez, el marcador, el coche, las nubes, el mapa y la distancia de la carrera normal.
 - **Arreglados los cuatro brazos de la cabina.**
 
-**¿Funciona en consola real? Debería, pero solo lo hemos podido estimar.** Aquí no hay ninguna consola con la que probarlo: lo hemos
-comprobado en emuladores y con simulaciones del núcleo de Mega Drive de MiSTer. **Nadie nos lo ha confirmado todavía en un aparato de
-verdad.** Si tu cartucho flash es más lento que uno original, irá a menos imágenes por segundo.
+**¿Funciona en consola real? Debería, pero sigue sin probarse en hardware real.** Aquí no hay ninguna consola con la que hacerlo. Para
+acercarnos lo más posible, hemos bajado el núcleo (*core*) de Mega Drive de MiSTer y hemos simulado con él cómo corre el juego, que es
+bastante más preciso que un emulador normal. Si tu cartucho flash es más lento que uno original, irá a menos imágenes por segundo.
 
-**Si lo pruebas en consola, cuéntalo** (en un *issue* o en los comentarios del vídeo): qué aparato usas y si funcionan la intro, Free
-Run y la carrera en Beginner. Si algo falla, un vídeo del móvil ayuda muchísimo.
+**Si lo pruebas en consola, cuéntalo** en el [tema de Virtua Racing de Telegram](https://t.me/ludoanalisiscrucial/3), en un *issue* o en los comentarios del
+vídeo: qué aparato usas y si funcionan la intro, Free Run y la carrera en Beginner. Si algo falla, un vídeo del móvil ayuda muchísimo.
 
-![Free Run: el original y el Remastered](capturas/03_free_run.png)
+![Free Run remasterizado](capturas/03_free_run.png)
 
-*Free Run en el mismo punto: a la izquierda, el original; a la derecha, el Remastered.*
+*Free Run, ya remasterizado: el puente se ve desde lejos y el marcador va en las franjas.*
 
 ---
 
@@ -126,7 +127,7 @@ partir siempre de la original, no de una con la v0.9 o la v0.95.
 4. **Parte de una ROM sin tocar**, sin otros parches. Después de aplicar este, el CRC32 tiene que ser `3EA08F56`.
 5. **Prueba el Virtua Racing original en el mismo emulador.** Si tampoco va, ese emulador no admite el chip SVP.
 
-Si los dos CRC32 coinciden y sigue sin ir, abre un *issue* o escríbelo en los comentarios del vídeo: qué emulador y qué
+Si los dos CRC32 coinciden y sigue sin ir, cuéntalo en [Telegram](https://t.me/ludoanalisiscrucial/3), en un *issue* o en los comentarios del vídeo: qué emulador y qué
 aparato usas, y qué sale en pantalla.
 
 ## Lo que hay que saber
@@ -138,7 +139,7 @@ aparato usas, y qué sale en pantalla.
 - **Sigue siendo una imagen de 256 de ancho y con franjas negras**: es el rato que necesita la consola para copiar la imagen
   del chip a la pantalla.
 
-¿Has encontrado un fallo? Abre un *issue* aquí o escríbelo en los comentarios del vídeo, con el circuito, la cámara y el
+¿Has encontrado un fallo? Cuéntalo en [Telegram](https://t.me/ludoanalisiscrucial/3), en un *issue* o en los comentarios del vídeo, con el circuito, la cámara y el
 tiempo de vuelta que marcaba la pantalla.
 
 ## Cómo está hecho
@@ -191,9 +192,9 @@ LudoAnálisis Crucial.
 **Virtua Racing Remastered v0.96** is a patch for the Mega Drive / Genesis version of Virtua Racing (the one with the SVP
 chip). Same cartridge, same chip, but smoother, with a longer draw distance, more detailed cars and a clean screen.
 
-### 🆕 v0.96: one single version, for emulators and real hardware
+### 🆕 v0.96: fixes
 
-**[Download `Virtua_Racing_Remastered_v0.96.ips`](Virtua_Racing_Remastered_v0.96.ips)** · replaces v0.9 and both v0.95 test builds.
+**[Download `Virtua_Racing_Remastered_v0.96.ips`](Virtua_Racing_Remastered_v0.96.ips)** · the same file for emulators and real hardware. Replaces earlier versions.
 
 - **Much lighter on the SVP chip.** You told us that races in v0.9 did not work on real hardware. The heavy work now runs from the
   chip's fast internal memory, as in the original game.
@@ -201,12 +202,12 @@ chip). Same cartridge, same chip, but smoother, with a longer draw distance, mor
 - **Free Run is now remastered**, with the same smoothness, HUD, car, clouds, map and draw distance as the normal race.
 - **The four-armed driver is fixed.**
 
-**Does it work on real hardware? It should, but we could only estimate it.** We have no console here: it was checked in emulators and
-in simulations of the MiSTer Mega Drive core. **Nobody has confirmed it to us on a real device yet.** On a flash cartridge slower than
-an original one, the frame rate will be lower.
+**Does it work on real hardware? It should, but it is still untested on a real console.** We have none here. To get as close as we can, we
+downloaded the MiSTer Mega Drive core and simulated the game on it, which is considerably more accurate than a regular emulator. On a
+flash cartridge slower than an original one, the frame rate will be lower.
 
-**If you try it on a console, please tell us** (open an issue or comment on the video): your device, and whether the intro, Free Run and
-a Beginner race work. If something fails, a phone video helps a lot.
+**If you try it on a console, please tell us** in the [Virtua Racing topic on Telegram](https://t.me/ludoanalisiscrucial/3), in an issue or in the video comments: your
+device, and whether the intro, Free Run and a Beginner race work. If something fails, a phone video helps a lot.
 
 ### About the patch
 
