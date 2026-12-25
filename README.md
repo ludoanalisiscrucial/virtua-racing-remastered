@@ -206,7 +206,7 @@ chip). Same cartridge, same chip, but smoother, with a longer draw distance, mor
 downloaded the MiSTer Mega Drive core and simulated the game on it, which is considerably more accurate than a regular emulator. On a
 flash cartridge slower than an original one, the frame rate will be lower.
 
-**If you try it on a console, please tell us** in the [Virtua Racing topic on Telegram](https://t.me/ludoanalisiscrucial/3), in an issue or in the video comments: your
+**If you try it on a console, please tell us** in the [English topic on Telegram](https://t.me/ludoanalisiscrucial/15), in an issue or in the video comments: your
 device, and whether the intro, Free Run and a Beginner race work. If something fails, a phone video helps a lot.
 
 ### About the patch
