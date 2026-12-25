@@ -17,6 +17,42 @@ fluidez, más distancia de dibujado, coches con más detalle y la pantalla despe
 
 ---
 
+## 🔧 v0.95 DE PRUEBA: se buscan probadores con consola real
+
+**La v0.9 no funciona bien en consola real.** Varios lo habéis contado: solo iba Free Run. Teníais razón, y gracias por avisar.
+Esta versión es un intento de arreglarlo, y **todavía no sabemos si lo consigue**: aquí no hay ninguna consola con la que probarla.
+
+| Dónde juegas | Parche de prueba | CRC32 de la ROM ya parcheada |
+|---|---|---|
+| **Consola real o MiSTer** | [`Virtua_Racing_Remastered_v0.95_consola.ips`](prueba/Virtua_Racing_Remastered_v0.95_consola.ips) | `E13F36A6` |
+| **Emulador** | [`Virtua_Racing_Remastered_v0.95_emulador.ips`](prueba/Virtua_Racing_Remastered_v0.95_emulador.ips) | `F1A9F401` |
+
+Se aplican a la ROM **USA original** (CRC32 `7E1A324A`), **no a la que ya tenías parcheada** con la v0.9. Al arrancar, el logo
+dice «HACK v0.95».
+
+**Qué trae**
+
+- **Free Run remasterizado**: a 20 imágenes por segundo, con el marcador en las franjas, el coche detallado, las nubes, el mapa
+  arriba y más distancia de dibujado. Antes era el del original.
+- **Arreglados los cuatro brazos de la cabina**: se dibujaban a la vez las manos del original y las nuevas.
+- **El de consola le pide mucho menos al chip SVP**: en el circuito simulado de MiSTer, cada imagen de carrera tarda de 2 a 3
+  veces menos que con la v0.9. En las escenas más cargadas de Big Forest aún puede bajar de 20.
+
+**Si lo pruebas en consola, dime** (en un *issue* o en los comentarios del vídeo):
+
+1. **Qué aparato usas**: MiSTer, Mega EverDrive Pro, MegaSD, un cartucho de Virtua Racing modificado…
+2. **La intro**: ¿se ve el coche tirando las letras de SEGA y después el logo del canal?
+3. **Free Run**: ¿arranca?, ¿va fluido?, ¿sale el marcador en las franjas de arriba y abajo?
+4. **La carrera normal en Beginner**: ¿arranca? Si no, ¿pantalla negra, imagen congelada o vuelve al menú?
+
+Que Free Run funcione y la carrera no, o que fallen los dos, ya es una pista buenísima. Un vídeo del móvil ayuda muchísimo.
+
+![Free Run: el original y la v0.95](capturas/03_free_run.png)
+
+*Free Run en el mismo punto: a la izquierda, el original; a la derecha, la v0.95.*
+
+---
+
 ## Qué cambia
 
 | | Original | Remastered |
@@ -85,7 +121,8 @@ Si el CRC32 no coincide, casi seguro que la ROM de partida no era la USA, o que 
   | RetroArch, núcleo **PicoDrive** | Funciona (intro y carrera en Big Forest) |
   | MAME 0.289 | Arranca y entra en carrera |
 
-  En móviles, consolas portátiles y consola real no está probado.
+  En móviles y consolas portátiles no está probado. **En consola real, la v0.9 falla**: hay una
+  [versión de prueba](#-v095-de-prueba-se-buscan-probadores-con-consola-real).
 - **Controles**: los del juego original. Con el mando de 6 botones, **X, Y y Z** cambian la cámara.
 - Al arrancar, el logo del canal sale con «HACK v0.9». Si lo ves, el parche está bien puesto.
 
@@ -106,10 +143,13 @@ aparato usas, y qué sale en pantalla.
 
 ## Lo que hay que saber
 
-- **No está probado en una Mega Drive de verdad.** Debería funcionar, pero todo está medido en emulador, y en la consola el
-  chip podría ir algo más justo. Hace falta un cartucho flash que admita el SVP. Si lo pruebas, **cuéntamelo**.
+- **En una Mega Drive de verdad, la v0.9 no va bien.** Está hecha y medida en emulador, y nos habéis contado que en consola la
+  carrera no funciona. Prueba la
+  [v0.95 de prueba](#-v095-de-prueba-se-buscan-probadores-con-consola-real) y **cuéntame qué tal**.
 - **Es una versión 0.9.** Falta comprobar jugando de principio a fin que una carrera completa llega bien a la meta.
-- **Free Run y 2 jugadores** conservan el marcador, los coches y la velocidad del original.
+- **Free Run y 2 jugadores** conservan el marcador, los coches y la velocidad del original. En la v0.95 de prueba, Free Run ya
+  está remasterizado; 2 jugadores, no.
+- **En la vista de cabina, al girar, pueden verse cuatro brazos.** Arreglado en la v0.95 de prueba.
 - **Sigue siendo una imagen de 256 de ancho y con franjas negras**: es el rato que necesita la consola para copiar la imagen
   del chip a la pantalla.
 
@@ -122,7 +162,7 @@ Aquí está también **el código del parche**, para quien quiera curiosear, apr
 
 | Carpeta o archivo | Qué hay |
 |---|---|
-| [`fuente/`](fuente/LEEME.md) | El código del parche y cómo construirlo. Sale idéntico al `.ips` publicado |
+| [`fuente/`](fuente/LEEME.md) | El código del parche y cómo construirlo. Salen idénticos los dos `.ips` de la v0.95; el de la v0.9 está en la etiqueta [`v0.9`](../../tree/v0.9) |
 | [`medir/`](fuente/LEEME.md#las-herramientas-de-medida-medir) | Las herramientas con las que se midió el juego, incluido un simulador del chip SVP |
 | [`parchear.py`](parchear.py) | El programa para aplicar el parche |
 
@@ -166,6 +206,29 @@ LudoAnálisis Crucial.
 **Virtua Racing Remastered v0.9** is a patch for the Mega Drive / Genesis version of Virtua Racing (the one with the SVP
 chip). Same cartridge, same chip, but smoother, with a longer draw distance, more detailed cars and a clean screen.
 
+### 🔧 v0.95 TEST BUILD: real-hardware testers wanted
+
+**v0.9 does not work properly on real hardware**: several of you reported that only Free Run works. This build is an attempt to
+fix that, and **we do not know yet whether it does**: we have no console here to try it on.
+
+| You play on | Test patch | CRC32 after patching |
+|---|---|---|
+| **Real console or MiSTer** | [`Virtua_Racing_Remastered_v0.95_consola.ips`](prueba/Virtua_Racing_Remastered_v0.95_consola.ips) | `E13F36A6` |
+| **Emulator** | [`Virtua_Racing_Remastered_v0.95_emulador.ips`](prueba/Virtua_Racing_Remastered_v0.95_emulador.ips) | `F1A9F401` |
+
+Apply it to the **original USA ROM** (CRC32 `7E1A324A`), **not** to one already patched with v0.9. The boot logo reads "HACK v0.95".
+
+- **Free Run is now remastered**: 20 fps, HUD in the black bars, detailed car, clouds, map on top and longer draw distance.
+- **The four-armed driver is fixed**: in cockpit view the original hands were drawn along with the new ones.
+- **The console patch asks much less of the SVP chip**: in a simulation of the MiSTer circuit, each race frame takes 2 to 3 times
+  less than in v0.9. The busiest Big Forest scenes may still drop below 20 fps.
+
+**Please tell us** (open an issue or comment on the video): your device; whether the intro shows the car knocking down the SEGA
+letters; whether **Free Run** starts, runs smoothly and shows the new HUD; and whether a **normal race in Beginner** starts and, if
+not, whether you get a black screen, a frozen picture or the menu again. A phone video helps a lot.
+
+### About the patch
+
 - **Frame rate**: about 15 fps → **20 fps** in Big Forest, about 19.5 in Bay Bridge and Acropolis.
 - **Draw distance**: 8 track sections → **12** in Big Forest, **11** in the other two.
 - **Cars**: yours goes from 104 to **140** polygons, and the two nearest rivals from 51 to **138**.
@@ -181,9 +244,8 @@ will not work. There are no ROMs here, and no links to any.
 should have CRC32 `87114415`.
 
 **Tested** on Windows in BizHawk 2.11.1, RetroArch (**Genesis Plus GX** and **PicoDrive** cores) and MAME 0.289. Phones and
-handhelds are untested. It has **not** been tested on real hardware, and finishing a full race still has to be
-checked by actually playing one. Free Run and 2-player mode keep the original HUD, cars and speed. If you try it on a real
-console, please let me know.
+handhelds are untested. **On real hardware v0.9 is reported not to work**: try the test build above. Finishing a full race still
+has to be checked by actually playing one. In v0.9, Free Run and 2-player mode keep the original HUD, cars and speed.
 
 **Not working?** A black screen or broken graphics almost always means the wrong source ROM, and patchers will not warn you:
 
@@ -194,7 +256,7 @@ console, please let me know.
 
 If both CRC32 values match and it still fails, open an issue with your emulator, your device and what you see on screen.
 
-**Source code**: the patch source is in [`fuente/`](fuente/LEEME.md) and rebuilds the published `.ips` byte for byte; the
+**Source code**: the patch source is in [`fuente/`](fuente/LEEME.md) and rebuilds both v0.95 `.ips` files byte for byte (v0.9: tag `v0.9`); the
 profiling tools, including an SVP simulator, are in `medir/` (comments in Spanish). No decompilation was used: the game was
 studied by disassembling the original ROM, and neither that disassembly nor any ROM data is included. Third-party tools and
 references are linked in the table [above](#cómo-está-hecho).

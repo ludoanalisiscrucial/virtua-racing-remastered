@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ORIGEN = os.path.join(AQUI, "..", "recursos", "logo-ludoanalisis-crucial-800.png")
-VERSION = "HACK v0.9"
+VERSION = "HACK v0.95"
 FUENTE = os.path.join(AQUI, "..", "recursos", "bangers-latin-400-normal.ttf")
 LADO, RADIO, ARO = 160, 377, 14                 # radio del aro negro en el original y ancho del filo claro que lo separa del fondo
 

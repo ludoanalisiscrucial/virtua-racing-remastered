@@ -19,6 +19,7 @@
         .equ SEL,      VARS+10         | 0: escriben en A; 1: en B (la RAM empieza a cero)
         .equ FASE,     VARS+0          | fase de la imagen: 0 cambiar búfer + trozo 1, 1 trozo 2, 2 trozo 3
         .equ KF,       VARS+2          | fotogramas desde el último paso de física (0-3)
+        .equ LIBRE,    VARS+0xFE        | 1: Free Run (MODO 1 también, pero con sus estados, sin rivales y con otra franja)
         .equ PEDIDA,   VARS+4          | arranque: VR acaba de pedir la primera imagen
         .equ ATRASO,   VARS+6          | fotogramas que la física lleva de retraso (se recuperan estado a estado)
         .equ P_JOB,    VARS+30         | DMA de este fotograma, decidido por el horario (-1: el que diga VR)
@@ -142,6 +143,10 @@
         .section .p022550,"ax"
         jsr     s_a2_00
         .section .p022556,"ax"
+        jsr     s_a3_80
+        .section .p022c3e,"ax"          | la misma cámara, en Free Run
+        jsr     s_a1_40
+        jsr     s_a2_00
         jsr     s_a3_80
         .section .p0224b2,"ax"
         jsr     s_a1_2a
@@ -426,9 +431,34 @@ polp:
         .section .p024d2e,"ax"
         jsr     espera26
         nop
-        .section .p02516a,"ax"
-        jsr     espera26
+        | Free Run: los mismos estados que la carrera, con su tabla ($2517C)
+        .section .p02514a,"ax"          | primera orden al SVP (8 bytes; la da inicio_l) y move.l #$2516A,$FF0002 (10)
         nop
+        nop
+        nop
+        nop
+        jsr     inicio_l
+        nop
+        nop
+        .section .p02516a,"ax"          | espera a $D864 (8) y despacho (10)
+        nop
+        nop
+        nop
+        nop
+        jmp     despacho
+        nop
+        nop
+        .section .p0251a6,"ax"          | estado 0: sin cambio de búfer ni permiso
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        .section .p0252a2,"ax"          | estado 3: no pide imagen al SVP; vuelve siempre al estado 0
+        bra.s   .+0x20
+        .section .p02c302,"ax"          | sprites del mapa sin rivales: moveq #8,D0 / move.l (A0)+,(A1)+ x 2
+        jmp     mapa_spr_l
         .section .p02569a,"ax"
         jsr     espera26
         nop
@@ -614,10 +644,15 @@ casilla_otro:
         .endm
         .macro SI_NO_CARRERA adonde
         cmpi.l  #0x248AC,0xFF0002
+        beq.s   77f
+        cmpi.l  #0x2516A,0xFF0002
         bne.s   \adonde
+77:
         .endm
         .macro SI_NO_MOTOR adonde       | ni carrera ni intro
         cmpi.l  #0x248AC,0xFF0002
+        beq.s   77f
+        cmpi.l  #0x2516A,0xFF0002
         beq.s   77f
         cmpi.l  #0x2550A,0xFF0002
         bne     \adonde
@@ -674,6 +709,8 @@ vista_no:
 inicio:                                 | lo que hacía VR más poner en marcha el horario
         move.w  #0x8700,FONDO           | antes que nada: desde la línea siguiente, `vertical` lo escribe en el VDP
         move.l  #0x248AC,0xFF0002
+        clr.w   LIBRE
+arranca:
         move.w  #1,MODO
         movem.l %d0-%d7/%a0-%a4,-(%sp)
         bsr     de_cero
@@ -711,7 +748,15 @@ de_cero:
         rts
 
 | inicio_i: lo mismo para la intro. Ahí no hay franjas, ni nubes, ni mapa: la imagen se copia con el reparto de VR
+inicio_l:
+        move.w  #0x8700,FONDO
+        move.w  #1,LIBRE
+        move.l  #0x2516A,0xFF0002
+        bsr     arranca
+        move.w  D90A,0x30FE08
+        rts
 inicio_i:
+        clr.w   LIBRE
         move.w  #2,MODO
         move.l  #0x2550A,0xFF0002
         movem.l %d0-%d7/%a0-%a4,-(%sp)
@@ -754,7 +799,10 @@ despacho:
 7:      move.w  %d1,GUION0
         move.w  0xFFD088,GUION1
 1:      lea     0x248BE,%a1
-        cmpi.w  #2,MODO
+        tst.w   LIBRE
+        beq.s   6f
+        lea     0x2517C,%a1
+6:      cmpi.w  #2,MODO
         bne.s   7f
         lea     0x2551C,%a1
 7:
@@ -1360,7 +1408,11 @@ marcador:
         bra.s   2f
 7:      COPIA   0x80, 0xFF88C0, 0x57A0, 0x83
 2:
-        tst.w   0xFFD254                | dibujos sueltos que pide VR
+        tst.w   LIBRE                   | el mejor tiempo: en Free Run VR lo copiaba en cada imagen
+        beq.s   4f
+        COPIA   0x80, 0xFFB1A0, 0x58A0, 0x83
+        bra     3f
+4:      tst.w   0xFFD254                | dibujos sueltos que pide VR
         beq     3f
         move.l  #0x93809400,(%a5)
         move.l  #0x95D096D8,(%a5)
@@ -1448,9 +1500,25 @@ rumbo:  SI_NO_CARRERA 1f
 | En carrera, tu punto sigue siendo un sprite, y los rivales se pintan en la RAM sobre el dibujo del mapa: 4 sprites (55-58) de 32
 | puntos. Se pinta una mitad en cada paso, y se copia a la VRAM en los tres fotogramas siguientes. A1, el sprite 55; D1 y D2, lo que
 | VR le suma al mapa para que tu punto quede quieto.
+mapa_spr_l:                             | Free Run entra por aquí: sin rivales, A1 es el sprite 40
+        SI_NO_CARRERA 1f
+        lea     15*8(%a1),%a1
+        bra.s   mapa_spr
+1:      moveq   #8,%d0                  | aún no ha empezado: como VR ($2C302)
+2:      move.l  (%a0)+,(%a1)+
+        move.l  (%a0)+,(%a1)+
+        add.w   %d1,-2(%a1)
+        add.w   %d2,-8(%a1)
+        tst.b   -5(%a1)
+        beq.s   3f
+        subi.b  #15,-5(%a1)
+3:      dbra    %d0,2b
+        rts
 mapa_spr:
-        cmpi.l  #0x248AC,0xFF0002
-        bne     4f
+        SI_NO_CARRERA 1f
+        bra.s   2f
+1:      bra     4f
+2:
         movem.l %d0-%d7/%a0-%a6,-(%sp)
         MAPA_QUE
         move.w  2(%a2),%d3
@@ -1520,6 +1588,8 @@ mapa_spr:
         move.l  (%a0)+,(%a1)+
         .endr
         dbra    %d0,1b
+        tst.w   LIBRE                   | sin rivales
+        bne     8f
         lsl.w   #3,%d6                  | alto, en puntos
         move.w  %d6,%d5
         lsl.w   #2,%d5                  | bytes por columna
@@ -1611,6 +1681,9 @@ vaciar: lea     FRANJA,%a0
 2:      lea     FRANJA,%a0
         moveq   #31,%d0
         lea     plantilla,%a1
+        tst.w   LIBRE
+        beq.s   3f
+        lea     plantilla_l,%a1
 3:      move.l  (%a1)+,(%a0)+
         dbra    %d0,3b
         moveq   #0,%d0                  | cuentavueltas: 44 luces de 256 rpm desde 6000, como la aguja de VR
@@ -1642,19 +1715,34 @@ vaciar: lea     FRANJA,%a0
         addi.w  #MARCHAS,%d0
         move.w  %d0,FRANJA2+30*2
 9:      lea     0x356AA,%a1             | número → BCD, con A donde no va nada
-        moveq   #0,%d0
+        tst.w   LIBRE
+        beq.s   3f
+        move.w  0xFF902A,%d2            | Free Run: vuelta en la que vas y cuántas son ($2BC50)
+        addq.w  #1,%d2
+        moveq   #0,%d1
+        move.b  0xFFD310,%d1
+        cmp.w   %d1,%d2
+        bls.s   2f
+        move.w  %d1,%d2
+2:      lea     FRANJA+4*2,%a2
+        bsr     vueltas
+        lea     FRANJA+7*2,%a2
+        move.w  %d1,%d2
+        bsr     vueltas
+        bra.s   4f
+3:      moveq   #0,%d0
         move.b  0xFFD30C,%d0            | puesto
         lea     FRANJA+3*2,%a2
         bsr     numero
         move.w  0xFFD054,%d0            | tiempo que queda
-        bpl.s   4f
+        bpl.s   5f
         moveq   #0,%d0
-4:      lea     FRANJA+12*2,%a2
-        bsr.s   numero
-        moveq   #0,%d2
+5:      lea     FRANJA+12*2,%a2
+        bsr     numero
+4:      moveq   #0,%d2
         move.b  0xFFD866,%d2            | vuelta: minutos…
         lea     FRANJA+17*2,%a2
-        bsr.s   cifra
+        bsr     cifra
         moveq   #0,%d0
         move.b  0xFFD867,%d0            | … segundos y centésimas (cuentan desde $C4)
         subi.w  #0xC4,%d0
@@ -1678,6 +1766,15 @@ vaciar: lea     FRANJA,%a0
         bsr.s   dos
         move.w  #3,NUEVA
         rts
+vueltas:                                | d2 (hasta 99), alineado a la derecha en (a2)
+        add.w   %d2,%d2
+        move.w  (%a1,%d2.w),%d2
+        move.w  %d2,-(%sp)
+        lsr.w   #4,%d2
+        subq.l  #2,%a2
+        bsr     cifra
+        move.w  (%sp)+,%d2
+        bra     cifra
 numero: add.w   %d0,%d0
         move.w  (%a1,%d0.w),%d1
 dos:    move.w  %d1,%d2
@@ -1702,6 +1799,13 @@ plantilla:
         .endr
         .word   0, LETRA+30, LETRA+31, 0, LETRA+32, 0
 
+plantilla_l:                            | Free Run: LAP n / n, TIME de la vuelta y velocidad
+        .word   CUADROS, LETRA+18, LETRA+19, PANEL, PANEL, LETRA+10, PANEL, PANEL, PANEL, PANEL, PANEL, PANEL, PANEL, LETRA+15, LETRA+16, LETRA+17, PANEL, PANEL, LETRA+11, PANEL, PANEL, LETRA+12, PANEL, PANEL, PANEL, PANEL, PANEL, PANEL, LETRA+20, LETRA+21, LETRA+22, CUADROS
+        .word   0, LETRA+23, LETRA+24, 0
+        .rept   22
+        .word   LETRA+25
+        .endr
+        .word   0, LETRA+30, LETRA+31, 0, LETRA+32, 0
 salpicadero:                            | PANEL y CUADROS
         .long   0x66666666, 0x88888888, 0x88888888, 0x88888888, 0x88888888, 0x88888888, 0x88888888, 0x88888888
         .long   0x66666666, 0x55115511, 0x55115511, 0x11551155, 0x11551155, 0x55115511, 0x55115511, 0x11551155
@@ -2306,6 +2410,7 @@ espera26:
         cmpi.b  #22,0xFFFFD864.w
         bcs.s   espera26
         rts
+        .section .p0ea800,"ax"          | (aparte: .nuevo está lleno)
 | logo_canal: el logo de LudoAnálisis Crucial, entre la pantalla de SEGA y la intro. Va en el sitio de la rutina de
 | pantalla ($FF0002) y se queda aquí hasta acabar; sale del blanco del choque (o del negro, si se ha pulsado START)
 logo_canal:
@@ -2404,6 +2509,7 @@ paleta_sega:                            | la de $1D3320 y, del 10 al 12, rojo, g
         .word   0, 0xE80, 0, 0x222, 0x444, 0x666, 0x888, 0xAAA, 0xCCC, 0xEEE, 0x22E, 0x008, 0x0CE, 0, 0, 0
         .fill   48, 2, 0
 
+        .section .nuevo,"ax"
 | coches: modelos detallados (coches.py) para el jugador y los dos rivales más cercanos, y los que sobran, fuera: VR dibuja
 | las cuatro ruedas enteras (32 caras) también en los rivales a media distancia, cuyo modelo ya las trae, y en los lejanos, que
 | son un rombo: ~60.000 instrucciones del SVP por imagen en Medium y Expert. Los lejanos llevan ahora el modelo medio.
@@ -2416,7 +2522,8 @@ paleta_sega:                            | la de $1D3320 y, del 10 al 12, rojo, g
         .endm
 coches: lea     DRAM,%a2
         move.w  CABINA,0x30FE0E
-        move.w  CABINA,0x30ED40
+        move.w  #0,0x30ED40             | el volante con las manos de VR ($2C07A lo enciende al entrar en la cabina): con el nuestro puesto, fuera.
+                                        | Salían los dos y al girar se veían cuatro brazos (avisado por suscriptores, 25/12/2026)
         tst.w   CABINA                  | vista de cabina: en el sitio de las ruedas traseras, que VR apaga, va el volante. El SVP no
         beq     8f                      | calcula ahí su matriz (3 filas de 4, 4096 = 1): se la damos hecha, girada con la dirección
         move.w  #-24,0x82(%a2)          | sitio de las ruedas (VR, $B554C)
