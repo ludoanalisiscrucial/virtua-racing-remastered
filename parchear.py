@@ -1,4 +1,4 @@
-"""parchear.py ROM [SALIDA]: aplica Virtua Racing Remastered v0.96 a tu copia de Virtua Racing (USA).
+"""parchear.py ROM [SALIDA]: aplica Virtua Racing Remastered v0.98 a tu copia de Virtua Racing (USA).
 
 Solo necesita Python 3. A diferencia de los programas de parches IPS, comprueba la ROM antes de tocar nada y el resultado
 antes de guardarlo. Tu ROM no se modifica: escribe un archivo nuevo. El .ips, en la misma carpeta que este script.
@@ -10,9 +10,9 @@ import zlib
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ANTES = 0x7E1A324A
-DESPUES = 0x3EA08F56
-IPS = "Virtua_Racing_Remastered_v0.96.ips"
-VIEJAS = (0x87114415, 0xE13F36A6, 0xF1A9F401)       # v0.9 y las dos v0.95 de prueba
+DESPUES = 0x9504DBA1
+IPS = "Virtua_Racing_Remastered_v0.98.ips"
+VIEJAS = (0x87114415, 0xE13F36A6, 0xF1A9F401, 0x3EA08F56, 0xD2868049, 0x548A6BB8)       # de la v0.9 a las v0.98 de prueba
 
 
 def aplicar(rom, ips):
@@ -40,7 +40,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     entrada = sys.argv[1]
-    salida = sys.argv[2] if len(sys.argv) == 3 else os.path.join(os.path.dirname(os.path.abspath(entrada)), "Virtua Racing Remastered v0.96.md")
+    salida = sys.argv[2] if len(sys.argv) == 3 else os.path.join(os.path.dirname(os.path.abspath(entrada)), "Virtua Racing Remastered v0.98.md")
     with open(entrada, "rb") as f:
         rom = f.read()
     crc = zlib.crc32(rom)

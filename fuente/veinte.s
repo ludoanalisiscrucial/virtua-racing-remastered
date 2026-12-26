@@ -890,36 +890,80 @@ celdas:
 celdas_nuevas: CELDAS 0x8680, 0x8396
 celdas_vr:     CELDAS 0x397, 0x397
 
-| prioridad: pone (d3 = -1) o quita (0) la prioridad de las celdas de la imagen (filas 2-25 y 28-51 del plano A), para que
-| las nubes, que son sprites sin ella, queden detrás del 3D. Una vez al empezar y otra al salir.
+| prioridad: escribe las celdas de la imagen (filas 2-25 y 28-51 del plano A) con prioridad (d3 = -1) o sin ella (0), para que
+| las nubes, que son sprites sin ella, queden detrás del 3D. Una vez al empezar y otra al salir. Las teselas se calculan: hasta
+| la v0.97 se leía cada celda de la VRAM y se reescribía, y en el núcleo de MiSTer algunas se leían mal (cuadritos fijos en la
+| imagen). Las 38 de `celdas` (filas 14 y 15, columnas 5-23) no se tocan.
 prioridad:
         lea     0xC00004,%a2
         lea     0xC00000,%a3
-        andi.l  #0x80008000,%d3
-        move.l  #0x00800003,%d4
-        moveq   #49,%d5
-1:      cmpi.w  #25,%d5                 | filas 26 y 27: las franjas
-        beq.s   3f
-        cmpi.w  #24,%d5
-        beq.s   3f
-        moveq   #15,%d6
-2:      move    %sr,-(%sp)
+        lea     tramos_celdas,%a0
+        andi.w  #0x8000,%d3
+        moveq   #(tramos_fin-tramos_celdas)/8-1,%d5
+1:      move    %sr,-(%sp)
         move    #0x2700,%sr
-        move.l  %d4,(%a2)
-        move.l  (%a3),%d0
-        andi.l  #0x7FFF7FFF,%d0
-        or.l    %d3,%d0
-        bset    #30,%d4
-        move.l  %d4,(%a2)
-        move.l  %d0,(%a3)
-        bclr    #30,%d4
-        move    (%sp)+,%sr
-        addi.l  #0x00040000,%d4
+        move.l  (%a0)+,(%a2)
+        move.w  (%a0)+,%d0
+        or.w    %d3,%d0
+        move.w  (%a0)+,%d6
+2:      move.w  %d0,(%a3)
+        addq.w  #2,%d0
         dbra    %d6,2b
-        bra.s   4f
-3:      addi.l  #0x00400000,%d4
-4:      dbra    %d5,1b
+        move    (%sp)+,%sr
+        dbra    %d5,1b
         rts
+| la tesela n de la imagen (n = fila/2*64 + columna*2 + fila impar) está en base+n si n < 458 y, compartida, en 0x3BD+n-496 desde 496
+        .macro TRAMO fila, y, col, tesela, cuantas
+        .long   (0x4000+((0xC000+(\fila)*64+(\col)*2)&0x3FFF))*0x10000+3
+        .word   \tesela, \cuantas-1
+        .endm
+        .macro CELDAS_IMAGEN fila0, base
+        .irp    y, 0,1,2,3,4,5,6,7,8,9,10,11,12,13
+        TRAMO   \fila0+\y, \y, 0, \base+(\y/2)*64+(\y&1), 16
+        TRAMO   \fila0+\y, \y, 16, \base+(\y/2)*64+(\y&1)+32, 16
+        .endr
+        .irp    y, 14,15
+        TRAMO   \fila0+\y, \y, 0, \base+448+(\y&1), 5
+        TRAMO   \fila0+\y, \y, 24, 0x3BD+(\y&1), 8
+        .endr
+        .irp    y, 16,17,18,19,20,21,22,23
+        TRAMO   \fila0+\y, \y, 0, 0x3BD-496+(\y/2)*64+(\y&1), 16
+        TRAMO   \fila0+\y, \y, 16, 0x3BD-496+(\y/2)*64+(\y&1)+32, 16
+        .endr
+        .endm
+        .section .p1fef00,"ax"          | (.nuevo está lleno)
+tramos_celdas:
+        CELDAS_IMAGEN 2, 0x001
+        CELDAS_IMAGEN 28, 0x1CC
+tramos_fin:
+| leer_vram: D0 = la palabra de la VRAM que pide la orden D2, leída hasta que salga dos veces igual (la consola de verdad a veces
+| la da mal; tope, 16 intentos). A5 y A6, los puertos del VDP; usa D3
+leer_vram:
+        moveq   #15,%d3
+1:      move.l  %d2,(%a5)
+        move.w  (%a6),%d0
+        move.l  %d2,(%a5)
+        cmp.w   (%a6),%d0
+        dbeq    %d3,1b
+        rts
+| encender: la pantalla, tras el DMA, justo al acabar de pintarse una línea (contador H = $86). Encendida a media línea, el VDP
+| de verdad enseña en ella restos de sprites y de teselas: rayitas sueltas encima del cuentavueltas. Con tope, por si H no corre
+encender:
+        movem.l %d0-%d2/%a0,-(%sp)
+        bset    #6,0xFFD8D5
+        move.w  0xFFD8D4,%d0
+        lea     0xC00009,%a0
+        move.b  #0x86,%d1
+        moveq   #60,%d2
+1:      cmp.b   (%a0),%d1
+        dbhi    %d2,1b
+        moveq   #60,%d2
+2:      cmp.b   (%a0),%d1
+        dbls    %d2,2b
+        move.w  %d0,-5(%a0)
+        movem.l (%sp)+,%d0-%d2/%a0
+        rts
+        .section .nuevo,"ax"
 
 | listas de copia, como las de VR ($359CA): el DMA del SVP llega una palabra tarde, así que copia una de más desde la
 | palabra siguiente y la primera se pone a mano
@@ -1341,8 +1385,7 @@ dma_carrera:
         bcs     7f
         bset    #0,AVISO+1
         bra     8f
-7:      bset    #6,0xFFD8D5
-        move.w  0xFFD8D4,(%a5)
+7:      jsr     encender
 8:      bsr     previo
         bsr     horario
         movem.l (%sp)+,%d0-%d4/%a0-%a1/%a5-%a6
@@ -1360,10 +1403,10 @@ marcador:
         beq     1f
         subq.w  #1,SUBIR                | una vez por carrera: letra, nubes y los puntos del mapa (el mapa, después)
         bne     10f
-        COPIA   0x80, 0xFF8500, 0x7400, 0x83
-        move.w  0xFFD8D4,(%a5)
-        move.l  #0x20800003,(%a5)       | celda 0 de la fila 2 del plano B
-        move.w  (%a6),%d0
+        COPIA   0x80, 0xFF8500, 0x7400, 0x83    | y sin quitar el permiso de DMA, que abajo hay más copias: sin él, el VDP de
+                                                | verdad deja el 68000 parado para siempre (v0.9 a v0.96; los emuladores, no)
+        move.l  #0x20800003,%d2         | celda 0 de la fila 2 del plano B
+        jsr     leer_vram
         move.w  %d0,%d1
         lsr.w   #8,%d1
         lsr.w   #1,%d1
@@ -1372,8 +1415,8 @@ marcador:
         lsl.l   #7,%d0                  | patrón x 32, en forma de orden del VDP (A13-A0 arriba, A15-A14 abajo)
         lsr.w   #2,%d0
         swap    %d0
-        move.l  %d0,(%a5)
-        move.w  (%a6),%d0
+        move.l  %d0,%d2
+        jsr     leer_vram
         andi.w  #15,%d0
         or.w    %d1,%d0
         ori.w   #0x8700,%d0
@@ -1825,8 +1868,7 @@ aviso:                                  | linea, con algo pendiente
         cmpi.b  #100,0xC00008
         bcc.s   4f
         bclr    #0,AVISO+1
-        bset    #6,0xFFD8D5
-        move.w  0xFFD8D4,0xC00004
+        jsr     encender
 4:      btst    #1,AVISO+1
         beq.s   6f
         movem.l %d0/%a1,-(%sp)
