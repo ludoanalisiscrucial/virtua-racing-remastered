@@ -1,6 +1,6 @@
 # Las fuentes del parche
 
-Todo lo que hace falta para volver a construir `Virtua_Racing_Remastered_v0.98.ips`. Sale idéntico, byte a byte. (El código de la
+Todo lo que hace falta para volver a construir `Virtua_Racing_Remastered_v0.993.ips`. Sale idéntico, byte a byte. (El código de la
 v0.9 está en la etiqueta [`v0.9`](../../../tree/v0.9).)
 
 *Everything needed to rebuild the patch, byte for byte. Comments are in Spanish.*
@@ -31,8 +31,9 @@ cartucho; la consola, no. Por eso ahí el trabajo pesado vuelve al programa de S
 | Archivo | Qué hace |
 |---|---|
 | `veinte.s` | El corazón del parche, en ensamblador de 68000: el ritmo de 20 imágenes por segundo, la interpolación, la distancia de dibujado, el cielo, el suelo, el marcador, la intro… Lleva también los cambios sueltos del programa del SVP |
+| `telemetria.s`, `letras.bin` | La pantalla de datos (mantener START), la lectura del mando de 6 botones y los coches nuevos en la repetición. Las letras son una tipografía de 5x7 dibujada a mano |
 | `construir.py` | Ensambla todo, comprueba que la ROM es la buena y escribe el `.ips` |
-| `consola.py` | El segundo paso: devuelve el trabajo pesado del SVP a su memoria interna |
+| `consola.py` | El segundo paso: devuelve el trabajo pesado del SVP a su memoria interna, y marca los tejados que solo se ven por arriba |
 | `rapido.py` | El tercer paso: reescribe el dibujo de polígonos para que el chip haga un 18 % menos de trabajo |
 | `pintado.py` | Genera el pintado de polígonos nuevo para el SVP: la misma imagen con un 40 % menos de instrucciones |
 | `ssp.py` | Ensamblador mínimo del SSP1601, el procesador del SVP |

@@ -5,7 +5,7 @@
 💬 <a href="https://t.me/ludoanalisiscrucial">Comunidad en Telegram</a> · <a href="https://t.me/ludoanalisiscrucial/3">tema de Virtua Racing</a></td>
 </tr></table>
 
-# Virtua Racing Remastered (Mega Drive / Genesis) · v0.98
+# Virtua Racing Remastered (Mega Drive / Genesis) · v0.993
 
 Un parche para el **Virtua Racing** de Mega Drive, el del chip SVP. El mismo cartucho y el mismo chip, pero con más
 fluidez, más distancia de dibujado, coches con más detalle y la pantalla despejada.
@@ -18,24 +18,34 @@ fluidez, más distancia de dibujado, coches con más detalle y la pantalla despe
 
 ---
 
-## 🆕 v0.98: ya funciona en consola real
+## 🆕 v0.993: pulida en consola real
 
-**[Descargar `Virtua_Racing_Remastered_v0.98.ips`](Virtua_Racing_Remastered_v0.98.ips)** · la misma para emulador y para consola. Sustituye a las anteriores.
+**[Descargar `Virtua_Racing_Remastered_v0.993.ips`](Virtua_Racing_Remastered_v0.993.ips)** · la misma para emulador y para consola. Sustituye a las anteriores.
 
-**Probada en una Mega Drive de verdad con un Mega EverDrive Pro**: carrera completa y Free Run, gracias a los espectadores que se
-ofrecieron a probarla y nos mandaron vídeos. ❤️
+Funciona en una **Mega Drive de verdad con Mega EverDrive Pro** y en **MiSTer**, gracias a los espectadores que la han ido probando
+versión a versión. ❤️ Desde la v0.98:
 
-- **Arreglada la pantalla en negro** al empezar a jugar en consola, que tenían todas las versiones hasta la v0.96.
-- **Arreglados los cuadritos y las rayitas** que salían en la imagen en consola.
-- **Más fluida**: el chip SVP hace un 18 % menos de trabajo para dibujar lo mismo.
+- **La cámara ya no da saltos** al cruzar la meta.
+- **X, Y y Z responden** con el mando de 6 botones aunque la consola no lo reconozca al encender.
+- **Fuera los parpadeos**: la barra de abajo, las letras de RPM y las franjas azules de los lados.
+- **Los tejados de los boxes** de Big Forest y Acropolis se ven como en el original.
+- **La repetición** ya usa los coches nuevos.
+- **Pantalla de datos**: en plena carrera, mantén **START 3 segundos** y verás las imágenes por segundo de tu partida. Para salir hay que pulsar
+  RESET, así que se pierde la carrera.
 
-**Fallos pequeños que ya conocemos y que se están solucionando:**
+La última prueba en consola es de la **v0.992**. La v0.993 solo añade el arreglo del tejado de Acropolis, comprobado en emulador.
 
-- **Al cruzar la meta, la cámara da saltos** durante unos segundos. No afecta al resultado.
-- **Con el mando de 6 botones, X, Y y Z pueden no responder** en alguna partida. Prueba a apagar y encender la consola.
+### Fluidez en consola real
 
-**Si la pruebas en consola, cuéntalo** en el [tema de Virtua Racing de Telegram](https://t.me/ludoanalisiscrucial/3), en un *issue* o en los comentarios del
-vídeo: qué aparato usas y qué tal va. Si algo falla, un vídeo del móvil ayuda muchísimo.
+Medida por el propio parche en Big Forest (Beginner), en dos partidas distintas:
+
+| | Mega Drive + Mega EverDrive Pro | MiSTer |
+|---|---|---|
+| Imágenes por segundo, de media | **18,5** | **20,0** |
+| Peor tramo de 5 segundos | 16,0 | 20,0 |
+
+**Si la pruebas, cuéntalo** en el [tema de Virtua Racing de Telegram](https://t.me/ludoanalisiscrucial/3), en un *issue* o en los comentarios del
+vídeo: qué aparato usas y qué tal va. Una foto de la pantalla de datos ayuda muchísimo.
 
 ![Free Run remasterizado](capturas/03_free_run.png)
 
@@ -47,7 +57,7 @@ vídeo: qué aparato usas y qué tal va. Si algo falla, un vídeo del móvil ayu
 
 | | Original | Remastered |
 |---|---|---|
-| **Imágenes por segundo en carrera** | unas 15 | **hasta 20**; en los sitios más cargados baja un poco |
+| **Imágenes por segundo en carrera** | unas 15 | **hasta 20**; en los sitios más cargados baja un poco (medidas en consola, [aquí](#fluidez-en-consola-real)) |
 | **Distancia de dibujado** | 8 tramos de pista | **12** en Big Forest, **11** en los otros dos |
 | **Tu coche** | 104 polígonos | **140** |
 | **Los dos rivales más cercanos** | 51 polígonos | **138** |
@@ -81,7 +91,7 @@ Por favor, no pidáis la ROM ni compartáis la ya parcheada.
 
 ## Cómo se aplica
 
-1. Descarga **[`Virtua_Racing_Remastered_v0.98.ips`](Virtua_Racing_Remastered_v0.98.ips)** (botón «Download raw file»), o
+1. Descarga **[`Virtua_Racing_Remastered_v0.993.ips`](Virtua_Racing_Remastered_v0.993.ips)** (botón «Download raw file»), o
    todo el repositorio con **Code → Download ZIP**.
 2. Haz una **copia** de tu ROM y trabaja con la copia.
 3. Aplica el parche con cualquier programa de parches IPS:
@@ -94,9 +104,9 @@ Por favor, no pidáis la ROM ni compartáis la ya parcheada.
 
 | Ya parcheada | |
 |---|---|
-| CRC32 | `9504DBA1` |
-| MD5 | `a7f0f7269a133c62f7f8b23ddd618292` |
-| SHA-1 | `5b69e66cf9a9592fa6055bd97cca012a30b7fa4c` |
+| CRC32 | `9B9B1D01` |
+| MD5 | `6c13b5b63e30af9146a6f3d454ce2485` |
+| SHA-1 | `9354bdf568b786ccfbc1918451da1b07b2c44d08` |
 
 Si el CRC32 no coincide, casi seguro que la ROM de partida no era la USA, o que ya estaba parcheada: hay que
 partir siempre de la original, no de una con una versión anterior.
@@ -110,13 +120,13 @@ partir siempre de la original, no de una con una versión anterior.
   | [BizHawk](https://tasvideos.org/BizHawk) 2.11.1 | Funciona (es donde está hecho) |
   | RetroArch, núcleo **Genesis Plus GX** | Funciona (intro y carrera en Big Forest) |
   | RetroArch, núcleo **PicoDrive** | Funciona (intro y carrera en Big Forest) |
-  | MAME 0.289 | La v0.9 arrancaba y entraba en carrera; la v0.98 no la hemos jugado ahí |
+  | MAME 0.289 | La v0.9 arrancaba y entraba en carrera; la v0.993 no la hemos jugado ahí |
 
   En móviles y consolas portátiles no está probado.
-- **Consola real**: funciona en una **Mega Drive con Mega EverDrive Pro**, comprobado por un espectador. Hace falta un cartucho flash
-  que admita el SVP. En **MiSTer** se ha jugado la v0.97, la prueba anterior; la v0.98 está pendiente de confirmar.
+- **Consola real**: funciona en una **Mega Drive con Mega EverDrive Pro** y en **MiSTer**, comprobado por espectadores. Hace falta un
+  cartucho flash que admita el SVP.
 - **Controles**: los del juego original. Con el mando de 6 botones, **X, Y y Z** cambian la cámara.
-- Al arrancar, el logo del canal sale con «HACK v0.98 OPT». Si lo ves, el parche está bien puesto.
+- Al arrancar, el logo del canal sale con «HACK v0.993». Si lo ves, el parche está bien puesto.
 
 ## Si no te funciona
 
@@ -127,7 +137,7 @@ partir siempre de la original, no de una con una versión anterior.
 2. **Que sea la USA.** Con la europea o la japonesa no funciona.
 3. **Que esté en `.md`, `.bin` o `.gen`, no en `.smd`.** El `.smd` guarda los datos en otro orden: el parche se aplica sin
    error y el juego se queda en negro.
-4. **Parte de una ROM sin tocar**, sin otros parches. Después de aplicar este, el CRC32 tiene que ser `9504DBA1`.
+4. **Parte de una ROM sin tocar**, sin otros parches. Después de aplicar este, el CRC32 tiene que ser `9B9B1D01`.
 5. **Prueba el Virtua Racing original en el mismo emulador.** Si tampoco va, ese emulador no admite el chip SVP.
 
 Si los dos CRC32 coinciden y sigue sin ir, cuéntalo en [Telegram](https://t.me/ludoanalisiscrucial/3), en un *issue* o en los comentarios del vídeo: qué emulador y qué
@@ -135,8 +145,8 @@ aparato usas, y qué sale en pantalla.
 
 ## Lo que hay que saber
 
-- **En consola real está probada en un solo aparato**, una Mega Drive con Mega EverDrive Pro. Si la juegas en otro, **cuéntame qué tal**.
-- **Todavía no es la 1.0.** Quedan los dos fallos de arriba y probar más los tres circuitos en consola.
+- **En consola real está probada en dos aparatos**, una Mega Drive con Mega EverDrive Pro y un MiSTer. Si la juegas en otro, **cuéntame qué tal**.
+- **Todavía no es la 1.0.** Falta probar más Bay Bridge, Acropolis y 2 jugadores en consola.
 - **2 jugadores** conserva el marcador, los coches y la velocidad del original.
 - **Sigue siendo una imagen de 256 de ancho y con franjas negras**: es el rato que necesita la consola para copiar la imagen
   del chip a la pantalla.
@@ -191,27 +201,30 @@ LudoAnálisis Crucial.
 
 ## English
 
-**Virtua Racing Remastered v0.98** is a patch for the Mega Drive / Genesis version of Virtua Racing (the one with the SVP
+**Virtua Racing Remastered v0.993** is a patch for the Mega Drive / Genesis version of Virtua Racing (the one with the SVP
 chip). Same cartridge, same chip, but smoother, with a longer draw distance, more detailed cars and a clean screen.
 
-### 🆕 v0.98: now working on real hardware
+### 🆕 v0.993: polished on real hardware
 
-**[Download `Virtua_Racing_Remastered_v0.98.ips`](Virtua_Racing_Remastered_v0.98.ips)** · the same file for emulators and real hardware. Replaces earlier versions.
+**[Download `Virtua_Racing_Remastered_v0.993.ips`](Virtua_Racing_Remastered_v0.993.ips)** · the same file for emulators and real hardware. Replaces earlier versions.
 
-**Tested on a real Mega Drive with a Mega EverDrive Pro**, both a full race and Free Run, thanks to viewers who volunteered to try it
-and sent us videos. ❤️
+It runs on a **real Mega Drive with a Mega EverDrive Pro** and on **MiSTer**, thanks to the viewers who have been testing it build after build. ❤️
+Since v0.98:
 
-- **Fixed the black screen** when starting to play on a console, present in every version up to v0.96.
-- **Fixed the small blocks and lines** that appeared in the picture on real hardware.
-- **Smoother**: the SVP chip does 18% less work to draw the same picture.
+- **The camera no longer jumps** after the finish line.
+- **X, Y and Z respond** on a 6-button pad even if the console misses it at power-on.
+- **No more flicker** in the bottom bar, the RPM lettering and the blue side borders.
+- **The pit roofs** in Big Forest and Acropolis look like the original.
+- **The replay** now uses the new cars.
+- **Data screen**: hold **START for 3 seconds** during a race to see the frame rate of your session. You have to press RESET to leave it, so you lose the race.
 
-**Small known issues, being fixed:**
+**Measured on real hardware** in Big Forest, in two different sessions: **18.5 fps** on average (worst 5 seconds: 16.0) on the Mega Drive, and **20.0 fps**
+(worst: 20.0) on MiSTer.
 
-- **The camera jumps around for a few seconds after the finish line.** It does not affect the result.
-- **On a 6-button pad, X, Y and Z may not respond** in some sessions. Try turning the console off and on.
+The last build tested on a console is **v0.992**. v0.993 only adds the Acropolis pit roof fix, checked in an emulator.
 
-**If you try it on a console, please tell us** in the [English topic on Telegram](https://t.me/ludoanalisiscrucial/15), in an issue or in the video comments: your
-device and how it runs. If something fails, a phone video helps a lot.
+**If you try it, please tell us** in the [English topic on Telegram](https://t.me/ludoanalisiscrucial/15), in an issue or in the video comments: your
+device and how it runs. A photo of the data screen helps a lot.
 
 ### About the patch
 
@@ -224,20 +237,20 @@ device and how it runs. If something fails, a phone video helps a lot.
 **You need** your own copy of **Virtua Racing (USA)**, 2,097,152 bytes, CRC32 `7E1A324A`. The European and Japanese versions
 will not work. There are no ROMs here, and no links to any.
 
-**How to patch**: download `Virtua_Racing_Remastered_v0.98.ips` and apply it to a copy of your **original** ROM with
+**How to patch**: download `Virtua_Racing_Remastered_v0.993.ips` and apply it to a copy of your **original** ROM with
 [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) (in your browser), Lunar IPS or Floating IPS, or with the included
 `parchear.py` (Python 3), which checks your ROM first. The patched ROM
-should have CRC32 `9504DBA1`.
+should have CRC32 `9B9B1D01`.
 
 **Tested** on Windows in BizHawk 2.11.1 and RetroArch (**Genesis Plus GX** and **PicoDrive** cores). MAME 0.289 ran v0.9; we have not
-played v0.98 there. **Real hardware**: confirmed by a viewer on a Mega Drive with a Mega EverDrive Pro. On **MiSTer**, the previous test build (v0.97) was
-played; v0.98 is not confirmed there yet. Phones and handhelds are untested. 2-player mode keeps the original HUD, cars and speed.
+played v0.993 there. **Real hardware**: confirmed by viewers on a Mega Drive with a Mega EverDrive Pro and on MiSTer. Phones and handhelds are
+untested. 2-player mode keeps the original HUD, cars and speed.
 
 **Not working?** A black screen or broken graphics almost always means the wrong source ROM, and patchers will not warn you:
 
 1. Check the CRC32 **before** patching: it must be `7E1A324A` (Rom Patcher JS shows it when you load the ROM).
 2. It must be the **USA** version, in `.md`, `.bin` or `.gen` format, **not `.smd`**, and with no other patches applied.
-3. After patching, the CRC32 must be `9504DBA1`.
+3. After patching, the CRC32 must be `9B9B1D01`.
 4. Try the original Virtua Racing in the same emulator. If that fails too, the emulator does not support the SVP chip.
 
 If both CRC32 values match and it still fails, open an issue with your emulator, your device and what you see on screen.

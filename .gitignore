@@ -1,6 +1,7 @@
 # ROMs, y lo que se genera al construir (parte sale de la ROM): no se sube
 *.md.bak
 *.bin
+!/fuente/letras.bin
 *.gen
 *.smd
 *.32x

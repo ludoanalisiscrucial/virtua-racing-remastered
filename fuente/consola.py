@@ -35,7 +35,20 @@ q.o("PMC = #0x8038; PMC = #0x081C; PM4 = -; cmp ##74; braZ pista")
 q.o("PM4 = #0; PM4 = #0; PM4 = #0; PMC = #0x8049; PMC = #0x081C; PM4 = -; PM4 = #0x01C5; PMC = #0x8055; PMC = #0x081C; PM4 = -; PM4 = #0x01C2; ret")
 q.l("pista")
 q.o("PM4 = #0x4800; PM4 = #caras; PM4 = #0; PMC = #0x8049; PMC = #0x081C; PM4 = -; PM4 = #cuatro; PMC = #0x8055; PMC = #0x081C; PM4 = -; PM4 = #tres; ret")
-q.l("caras"); q.o("A = b11; A &= #0x0040; braZ una; A = aEC; A &= #0xFFBF; aEC = A"); q.l("una"); q.o("ret")   # solo con formas que ya usa SEGA
+# las dos caras, menos las marcadas (bit 3 de su byte de marcas, que SEGA no usa ni el SVP mira): tejados de boxes que, vistos desde
+# abajo, tapaban la cara de verdad. Las marca el bucle de aqui debajo
+q.l("caras"); q.o("A = b11; A &= #0x0040; braZ una; A = aEC; A &= #0x0008; braNZ una; A = aEC; A &= #0xFFBF; aEC = A"); q.l("una"); q.o("ret")
+marcadas = 0
+for tabla, n in ((0x138000, 128), (0x14C000, 128), (0x164000, 149)):
+    for t in range(n):
+        p = int.from_bytes(o[tabla + 4 * t:tabla + 4 * t + 4], "big"); caras = int.from_bytes(o[p:p + 2], "big") + 1; p += 2
+        for _ in range(caras):
+            color, m = o[p], o[p + 1]; k = 3 if m & 16 else 4; y = [int.from_bytes(o[p + 4 + 6 * v:p + 6 + 6 * v], "big") for v in range(k)]
+            assert not m & 8
+            # todo el gris liso ($88, Beginner) y el tejado blanco tramado de Expert ($28, plano a 297)
+            if m & 0x40 and (color == 0x88 or (tabla == 0x164000 and color == 0x28 and set(y) == {297})): b[p + 1] = m | 8; marcadas += 1
+            p += 2 + 6 * k
+print("tejados marcados:", marcadas)
 q.l("cuatro"); q.o("call 0x01C5; A = aEF; A &= -; callNZ 0x9EA0; ret")
 q.l("tres"); q.o("call 0x01C2; A = aEF; A &= -; callNZ 0x9F00; ret")
 pon(q, 0x7B80)

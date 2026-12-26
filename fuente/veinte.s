@@ -29,6 +29,8 @@
         .equ BN,       VARS+14         | búfer que se copia a la pantalla: borrado por el 68000 hasta aquí
         .equ CABINA,   VARS+12         | la imagen que se prepara es la de la vista de cabina
         .equ LN,       VARS+16         | … y se puede borrar hasta aquí (lo ya copiado)
+        .equ PLANO,    VARS+18         | la cámara del último paso era la de televisión ($FFD0C0: tras la meta)
+        .equ TEL,      0xFF3000        | telemetría (telemetria.s): RAM que VR no usa
         .equ UMBRAL_BORRAR, 3          | borrar solo si $D864 >= esto
         .equ ESCRITO,  VARS+20        | traspaso y orden de la imagen siguiente ya puestos
         .equ CAMBIO,   VARS+22         | en este fotograma se ha cambiado de búfer (FASE 0)
@@ -139,13 +141,21 @@
         | los escritores del traspaso escriben en la sombra de SEL: cada `lea $30ECxx.l,An` (6 bytes) pasa a ser
         | `jsr` a un trocito que carga la dirección de la sombra (no tocan las banderas que se usen después)
         .section .p02254a,"ax"
-        jsr     s_a1_40
+        jsr     cam_a1_40
         .section .p022550,"ax"
         jsr     s_a2_00
         .section .p022556,"ax"
         jsr     s_a3_80
+        .section .p022ff2,"ax"          | cámara de televisión ($22FD4, tras la meta): pisa la normal. Hasta la v0.98 iba directa a la memoria del
+        jsr     s_a2_02                 | SVP: unas imágenes salían con una cámara y otras con la otra. lea $30EC02,A2
+        .section .p022e46,"ax"          | giro de la cámara después de un golpe o al acabar ($22E3E): lea $30EC00,A1
+        jsr     s_a1_00
+        .section .p02301c,"ax"          | lea $30EC2A,A2
+        jsr     s_a2_2a
+        .section .p020eb8,"ax"          | mando leído: move.b (A0),D2 / move.w D0,D1 / eor.b D0,D2 (6 bytes)
+        jsr     mando6
         .section .p022c3e,"ax"          | la misma cámara, en Free Run
-        jsr     s_a1_40
+        jsr     cam_a1_40
         jsr     s_a2_00
         jsr     s_a3_80
         .section .p0224b2,"ax"
@@ -244,7 +254,7 @@
         .section .p02ca44,"ax"
         .long   CTEL
         .section .p022e94,"ax"          | (esta cámara la usa también la carrera, al acabar)
-        jsr     s_a1_40
+        jsr     cam_a1_40
         jsr     s_a3_00
         jsr     s_a4_80
 
@@ -464,6 +474,12 @@ polp:
         nop
         .section .p0252a2,"ax"          | estado 3: no pide imagen al SVP; vuelve siempre al estado 0
         bra.s   .+0x20
+        .section .p0257ca,"ax"          | repetición: move.w $D90A,$30FE08 (8 bytes), la orden al SVP; a tiempo…
+        jsr     rep_orden
+        nop
+        .section .p02583c,"ax"          | … y cuando ha acabado tarde
+        jsr     rep_orden
+        nop
         .section .p02c302,"ax"          | sprites del mapa sin rivales: moveq #8,D0 / move.l (A0)+,(A1)+ x 2
         jmp     mapa_spr_l
         .section .p02569a,"ax"
@@ -727,8 +743,10 @@ arranca:
         bsr     prioridad
         move.w  #1,CARRERA
         move.w  #-1,P_JOB
-        clr.w   MAPA_V
-        clr.w   MAPA
+        jsr     tel_ini                 | clr.w MAPA_V / clr.w MAPA y la telemetría a cero
+        nop
+        nop
+        nop
         move.w  #3,SUBIR
         clr.w   NUBES
         clr.w   MBUF
@@ -828,7 +846,7 @@ despacho:
         tst.w   ATRASO
         bne.s   4f
         cmpi.w  #20,ESTADO
-        beq.s   9f
+        beq   9f
         movem.l %d0-%d7/%a0-%a4,-(%sp)
         tst.w   ESTADO                  | una vez por paso, tras el estado 0 (el más corto)
         bne.s   5f
@@ -838,7 +856,7 @@ despacho:
 5:      bsr     trabajo
         movem.l (%sp)+,%d0-%d7/%a0-%a4
         tst.w   ATRASO                  | el DMA ha interrumpido al trabajo
-        beq.s   9f
+        beq   9f
 4:      subq.w  #1,ATRASO
         bra     despacho
 8:      cmpi.w  #1,MODO
@@ -848,6 +866,8 @@ despacho:
         move    #0x2700,%sr
         move.l  #0x40020010,0xC00004    | el fondo, en su sitio
         move.w  #0,0xC00000
+        moveq   #0,%d0                  | y sus filas vacías, vacías
+        jsr     filas
         move    (%sp)+,%sr
         move.w  #0,SUELO
         move.w  #0,SUELO+0x60
@@ -936,6 +956,41 @@ tramos_celdas:
         CELDAS_IMAGEN 2, 0x001
         CELDAS_IMAGEN 28, 0x1CC
 tramos_fin:
+s_a1_00:  SOMBRA_EN %a1, 0x00
+s_a2_02:  SOMBRA_EN %a2, 0x02
+s_a2_2a:  SOMBRA_EN %a2, 0x2A
+| cam_a1_40: una vez por paso, antes de la cámara. Entre la cámara normal y la de televisión no se interpola
+cam_a1_40:
+        cmpi.w  #1,MODO
+        bne.s   2f
+        move.w  %d0,-(%sp)
+        tst.w   0xFFD0C0
+        sne     %d0
+        ext.w   %d0
+        clr.w   CORTE
+        cmp.w   PLANO,%d0
+        beq.s   1f
+        move.w  #1,CORTE
+        move.w  %d0,PLANO
+1:      move.w  (%sp)+,%d0
+2:      jmp     s_a1_40
+| mando6: VR solo mira al encender si el mando es de 6 botones; si esa lectura falla, X, Y y Z no valen en toda la partida. Aquí se
+| apunta en cuanto una lectura cualquiera lo reconoce (D0, bit 15). Nunca se quita
+mando6:
+        btst    #15,%d0
+        beq.s   1f
+        cmpa.w  #0xFFFFD8CC,%a0
+        bne.s   2f
+        bset    #0,0xFFD87C
+        bra.s   1f
+2:      bset    #1,0xFFD87C
+1:      cmpa.w  #0xFFFFD8CC,%a0
+        bne.s   3f
+        jsr     tel_mando
+3:      move.b  (%a0),%d2
+        move.w  %d0,%d1
+        eor.b   %d0,%d2
+        rts
 | leer_vram: D0 = la palabra de la VRAM que pide la orden D2, leída hasta que salga dos veces igual (la consola de verdad a veces
 | la da mal; tope, 16 intentos). A5 y A6, los puertos del VDP; usa D3
 leer_vram:
@@ -976,18 +1031,18 @@ encender:
         .endm
 | Las largas van en dos mitades: entre una y otra (ya en el retrazado) se pone el color del cielo para la franja de arriba
 a_1:    LISTA   136, 0x300000, 0x001
-        LISTA   136, 0x301100, 0x089
-a_2:    LISTA   186, 0x302200, 0x111
+        LISTA   132, 0x301100, 0x089
+a_2:    LISTA   132, 0x302180, 0x10D    | (esta, en tres; es la que acaba con el cambio de imagen: que no pase de la línea 8)
+        LISTA   58, 0x303200, 0x191
 a_2b:   LISTA   38, 0x303940, 0x680
 a_3:    LISTA   136, 0x303E00, 0x3BD
         LISTA   136, 0x304F00, 0x445
 b_1:    LISTA   136, 0x306000, 0x1CC
-        LISTA   136, 0x307100, 0x254
-b_2:    LISTA   224, 0x308200, 0x2DC
+        LISTA   132, 0x307100, 0x254
+b_2:    LISTA   132, 0x308180, 0x2D8
+        LISTA   96, 0x309200, 0x35C
 b_3:    LISTA   136, 0x309E00, 0x3BD
         LISTA   136, 0x30AF00, 0x445
-l_letra: LISTA  40, 0x1F6F20, 0x738
-l_nubes: LISTA  36, 0x1F7420, 0x4CE
 
 | copiar: el DMA de la lista a1 (como $258A4)
 copiar:
@@ -1061,7 +1116,7 @@ fase0:  | DMA del trozo 1 si previo ha cambiado de búfer; si no (el SVP aún di
 2:      rts
 
 | lo copiado tras el trozo 1 y tras el 2, y las listas (1, 2 y 3; imagen B y A). La de la intro, el reparto de VR
-reparto_c: .word 0x2200, 0x3E00
+reparto_c: .word 0x2180, 0x3E00
         .long   b_1, a_1, b_2, a_2, b_3, a_3
 reparto_i: .word 310*32, 458*32
         .long   0x35A0C, 0x359CA, 0x35A22, 0x359E0, 0x35A38, 0x359F6
@@ -1143,7 +1198,7 @@ borrar:
 previo:
         cmpi.w  #20,ESTADO
         beq     9f
-        addq.w  #1,EDAD
+        jsr     tel_fotograma           | addq.w #1,EDAD
         tst.w   FASE
         bne     9f
         clr.w   CAMBIO
@@ -1179,7 +1234,7 @@ cambiar:
         movem.l (%sp)+,%d0-%d2/%a0-%a2
 1:
         clr.w   PEDIDA
-        clr.w   EDAD
+        jsr     tel_imagen              | clr.w EDAD
         move.w  #1,CAMBIO
         tst.b   D86C
         beq.s   3f
@@ -1220,9 +1275,13 @@ vertical:                               | interrupción V: entra al acabar el DM
         SI_NO_MOTOR 1f
         cmpi.w  #2,MODO
         beq.s   2f
-        move.w  FONDO,0xC00004          | si el DMA ha sido corto, el cambio de fondo toca aquí
+4:      cmpi.b  #0xE0,0xC00008          | si el DMA ha sido corto, el cambio de fondo toca aquí. En las líneas 224-231 la tele enseña el
+        bcs.s   5f                      | borde, del color del fondo: hasta la v0.99, una raya azul bajo el marcador cada vez que una imagen
+        cmpi.b  #0xEB,0xC00008          | llegaba tarde (los emuladores recortan el borde). Se espera a la 241, que ya no se ve
+        bcs.s   4b
+5:      move.w  FONDO,0xC00004
 2:      move.l  %d0,-(%sp)
-        bsr.s   cuenta
+        bsr     cuenta
         move.w  FINDMA,FINDMA2
         move.l  (%sp)+,%d0
 1:      rte
@@ -1293,19 +1352,20 @@ dma_carrera:
         movea.l P_DACC,%a1
         bsr     copiar
         move.w  FONDO,(%a5)             | ya en el retrazado: de aquí a la línea 199, el fondo es el cielo
-        cmpi.w  #4,%d0
-        beq     10f
         movea.l P_DACC,%a1
         lea     22(%a1),%a1             | la otra mitad
         bsr     copiar
+        movea.l P_DACC,%a1
+        cmpa.l  #a_2,%a1
+        bne.s   1f
+        lea     44(%a1),%a1             | y el tercer trozo, que va a otro sitio
+        bsr     copiar
+1:
+        cmpi.w  #4,%d0
+        beq     11f
         tst.w   %d0
         beq     12f
         bra     13f
-10:
-        tst.b   D86C                    | trozo 2: el de la imagen A va en dos copias
-        beq     11f
-        lea     a_2b,%a1
-        bsr     copiar
 11:
         tst.b   0xFFD862                | y la paleta, si ha cambiado
         beq     14f
@@ -1353,14 +1413,7 @@ dma_carrera:
         move.w  CIELO+22,VS_B
         cmpi.w  #0x0101,0xFF8002        | las nubes, solo con el marcador normal
         bne     4f
-        move.w  #1,NUBES
-        move.l  #0x72000003,(%a5)
-        move.l  #31,(%a6)               | sprite 0: enlaza con los avisos y el mapa, y el último de estos (58), con las nubes
-        move.w  0xFFD8D4,%d4
-        bset    #4,%d4
-        move.w  %d4,(%a5)
-        COPIA   0x28, NUBES_SPR, 0x7208, 0x83
-        move.w  0xFFD8D4,(%a5)
+        move.w  #2,NUBES                | … después de encender la pantalla: aquí se comía la primera fila del cuentavueltas
         bra     4f
 2:      tst.b   0xFFD865
         beq     4f
@@ -1380,13 +1433,14 @@ dma_carrera:
         move.w  %d0,LINEA_ON
         cmpi.w  #2,MODO
         beq     7f
-        subq.w  #7,%d0                  | si acaba antes de la línea 7 (DMA corto), que la encienda la interrupción de esa
-        cmpi.w  #100,%d0                | línea: en las 0-6 se vería la franja de la otra imagen
+        subq.w  #1,%d0                  | si acaba en el retrazado (DMA corto), que la encienda la interrupción de la 7:
+        cmpi.w  #100,%d0                | encender_fija espera a la 9
         bcs     7f
         bset    #0,AVISO+1
         bra     8f
-7:      jsr     encender
-8:      bsr     previo
+7:      jsr     encender_fija
+8:      jsr     nubes_sat
+        bsr     previo
         bsr     horario
         movem.l (%sp)+,%d0-%d4/%a0-%a1/%a5-%a6
         rte
@@ -1407,6 +1461,7 @@ marcador:
                                                 | verdad deja el 68000 parado para siempre (v0.9 a v0.96; los emuladores, no)
         move.l  #0x20800003,%d2         | celda 0 de la fila 2 del plano B
         jsr     leer_vram
+        movea.w %d0,%a0
         move.w  %d0,%d1
         lsr.w   #8,%d1
         lsr.w   #1,%d1
@@ -1421,6 +1476,8 @@ marcador:
         or.w    %d1,%d0
         ori.w   #0x8700,%d0
         move.w  %d0,FONDO
+        move.w  %a0,%d0                 | y esa celda de cielo, en las filas vacías de encima del dibujo (0-1 y 56-63)
+        jsr     filas
         lea     salpicadero,%a1
         move.l  #0x6C400003,(%a5)
         .rept   16
@@ -1868,8 +1925,16 @@ aviso:                                  | linea, con algo pendiente
         cmpi.b  #100,0xC00008
         bcc.s   4f
         bclr    #0,AVISO+1
-        jsr     encender
-4:      btst    #1,AVISO+1
+        jsr     encender_fija
+4:      btst    #2,AVISO+1
+        beq.s   7f
+        cmpi.b  #20,0xC00008
+        bcs.s   7f
+        cmpi.b  #100,0xC00008
+        bcc.s   7f
+        bclr    #2,AVISO+1
+        jsr     fondo_negro
+7:      btst    #1,AVISO+1
         beq.s   6f
         movem.l %d0/%a1,-(%sp)
         bsr     cambiar
@@ -2735,3 +2800,4 @@ trozo2_y_0c:
         bne.s   1f
         jmp     0x25E6C
 1:      rts
+        .include "telemetria.s"
