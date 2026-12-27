@@ -9,7 +9,7 @@ y un 40 % menos de instrucciones. Lo lanza construir.py; pintado.s no se toca a 
 - carga: si el poligono cabe entero en pantalla, las dos cadenas de aristas se leen del propio poligono (anillo de 8
   palabras) sin pasar por las listas de recorte. Si no cabe, sigue el original ($B7) y vuelve en `listas`.
 - proyecta: los 4 vertices seguidos.
-Para comprobar un cambio: medir/svp/compara.py (imagen al pixel y coste, sin emulador)."""
+"""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

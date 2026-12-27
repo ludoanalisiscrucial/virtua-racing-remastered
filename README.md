@@ -161,7 +161,6 @@ Aquí está también **el código del parche**, para quien quiera curiosear, apr
 | Carpeta o archivo | Qué hay |
 |---|---|
 | [`fuente/`](fuente/LEEME.md) | El código del parche y cómo construirlo. Sale idéntico el `.ips` publicado; la v0.9 está en la etiqueta [`v0.9`](../../tree/v0.9) |
-| [`medir/`](fuente/LEEME.md#las-herramientas-de-medida-medir) | Las herramientas con las que se midió el juego, incluido un simulador del chip SVP |
 | [`parchear.py`](parchear.py) | El programa para aplicar el parche |
 
 No partimos de ninguna decompilación: el juego se ha estudiado desensamblando la ROM original. Ni ese desensamblado ni ningún
@@ -172,7 +171,6 @@ dato sacado de la ROM están aquí.
 | Proyecto | Para qué |
 |---|---|
 | [SGDK](https://github.com/Stephane-D/SGDK), de Stephane Dallongeville | Su ensamblador y su desensamblador de 68000 |
-| [w64devkit](https://github.com/skeeto/w64devkit), de Chris Wellons | El gcc con el que se compila el simulador del SVP |
 | [BizHawk](https://github.com/TASEmulators/BizHawk), con el núcleo [Genesis Plus GX](https://github.com/ekeeke/Genesis-Plus-GX) | Probar y medir la velocidad |
 | [MAME](https://github.com/mamedev/mame) | Su depurador, para trazar el 68000 y el SVP |
 | [ssp16as](https://github.com/mikewolak/ssp16as), de Mike Wolak | Ensamblador y desensamblador del SSP1601, para aprender cómo se programa el chip |
@@ -190,7 +188,7 @@ LudoAnálisis Crucial.
 - **Virtua Racing** © SEGA. Este parche es un proyecto de aficionado, gratis y sin relación con SEGA.
 - Parche: **LudoAnálisis Crucial**, 2026. Puedes compartir el `.ips` libremente y sin cobrar, citando el canal.
 - Código escrito con **Claude** (Anthropic) y **ChatGPT** (OpenAI).
-- Licencia del código (`fuente/`, `medir/` y `parchear.py`): **MIT** (archivo [`LICENSE`](LICENSE)). No cubre el juego, que es de
+- Licencia del código (`fuente/` y `parchear.py`): **MIT** (archivo [`LICENSE`](LICENSE)). No cubre el juego, que es de
   SEGA, ni el logo del canal, ni la tipografía.
 - Tipografía del logo: **Bangers**, de Vernon Adams (SIL Open Font License).
 - La chispa fue **Super Virtua Racing**, el port para Super Nintendo de
@@ -255,12 +253,12 @@ untested. 2-player mode keeps the original HUD, cars and speed.
 
 If both CRC32 values match and it still fails, open an issue with your emulator, your device and what you see on screen.
 
-**Source code**: the patch source is in [`fuente/`](fuente/LEEME.md) and rebuilds the published `.ips` byte for byte (v0.9: tag `v0.9`); the
-profiling tools, including an SVP simulator, are in `medir/` (comments in Spanish). No decompilation was used: the game was
+**Source code**: the patch source is in [`fuente/`](fuente/LEEME.md) and rebuilds the published `.ips` byte for byte (v0.9: tag `v0.9`; comments in
+Spanish). No decompilation was used: the game was
 studied by disassembling the original ROM, and neither that disassembly nor any ROM data is included. Third-party tools and
 references are linked in the table [above](#cómo-está-hecho).
 
-**License**: our code (`fuente/`, `medir/` and `parchear.py`) is under the [MIT License](LICENSE). It does not cover the game, which
+**License**: our code (`fuente/` and `parchear.py`) is under the [MIT License](LICENSE). It does not cover the game, which
 belongs to SEGA, the channel logo or the font.
 
 **Made with AI**: the code was written with **Claude** (Anthropic) and **ChatGPT** (OpenAI). The idea, the decisions and the

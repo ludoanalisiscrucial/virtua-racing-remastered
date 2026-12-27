@@ -19,8 +19,5 @@
 /fuente/veinte.lst
 /fuente/veinte.srec
 /fuente/vr_20fps.*
-/medir/svp/vol/
-/medir/svp/c_*/
-/medir/svp/azar/
 *.exe
 __pycache__/
