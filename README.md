@@ -34,8 +34,8 @@ Todo esto sale de los fallos que habéis ido encontrando los que la probáis en 
 - **Pantalla de datos** también a 2 jugadores: mantén **START 3 segundos** en plena carrera. Para salir hay que pulsar RESET, así que se
   pierde la carrera.
 
-Las versiones anteriores están confirmadas por espectadores en una **Mega Drive con Mega EverDrive Pro** y en **MiSTer**. Los últimos arreglos de
-esta están comprobados en emulador.
+Esta versión ya la ha probado un espectador en **MiSTer**, y le va bien. En una **Mega Drive con Mega EverDrive Pro** están confirmadas las anteriores;
+esta falta probarla ahí.
 
 ### Fluidez en consola real
 
@@ -225,8 +225,8 @@ All of this comes from the glitches found by the viewers who test it on a real M
 - **The Acropolis pits** look right from any angle.
 - **Data screen** in 2-player mode too: hold **START for 3 seconds** during a race. You have to press RESET to leave it, so you lose the race.
 
-Earlier versions are confirmed by viewers on a **Mega Drive with a Mega EverDrive Pro** and on **MiSTer**. The latest fixes in this one have been checked
-in emulators.
+A viewer has already tested this version on **MiSTer**, and it runs well. Earlier versions are confirmed on a **Mega Drive with a Mega EverDrive Pro**;
+this one has not been tested there yet.
 
 **Measured on real hardware**, with earlier builds: one player in Big Forest (v0.992), **18.5 fps** on average (worst 5 seconds: 16.0) on the Mega Drive and
 **20.0 fps** (worst: 20.0) on MiSTer; two players (v0.9991, capped at 15), **14.9 fps** on MiSTer.
