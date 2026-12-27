@@ -1,11 +1,4 @@
-"""coches.py [salida.s]: monoplaza propio, más detallado que el de VR, para el coche del jugador y los rivales cercanos.
-
-Escribe coches.s (lo incluye veinte.s) con los modelos en el formato del SVP: nº de caras - 1 y, por cara, una palabra
-(color << 8 | indicadores) y 3 o 4 vértices x, y, z. Color: dos índices de la paleta 0 (tramados si son distintos).
-Indicadores: 0x10 triángulo, 0x20 tramado, 0x40 no se ve de espaldas, y en los bits 0-2 la profundidad con la que se
-ordena (0 media, 1 la más cercana: se pinta encima; 2 la más lejana: debajo).
-Medidas, las del coche de VR: x derecha, y arriba (0 = suelo), z hacia el morro (1110); alerón trasero en -2979.
-La geometría es nuestra: no se copia ningún modelo de la ROM."""
+"""coches.py -> coches.s: los modelos de los coches, la cabina, las manos y el volante. Lo lanza construir.py."""
 import math
 import os
 import sys
@@ -24,8 +17,6 @@ class Modelo:
     def __init__(self): self.caras = []
 
     def cara(self, col, q, fuera=None, modo=0):
-        """fuera: vector hacia el que mira (se ordenan los vértices para que VR no la dé por vista de espaldas);
-        None: se ve por los dos lados"""
         fl = modo | (0x10 if len(q) == 3 else 0) | (0x20 if col >> 4 != col & 15 else 0)
         if fuera:
             a, b, c = q[0], q[1], q[2]
@@ -33,7 +24,7 @@ class Modelo:
             n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
             s = sum(n[i] * fuera[i] for i in range(3))
             assert s, ("cara de canto", q, fuera)
-            if s > 0: q = q[::-1]               # VR: el producto apunta hacia dentro
+            if s > 0: q = q[::-1]
             fl |= 0x40
         self.caras.append((col, fl, [tuple(int(round(t)) for t in p) for p in q]))
 
@@ -43,9 +34,7 @@ class Modelo:
         self.cara(col, [(-x, y, z) for x, y, z in q], fuera and (-fuera[0], fuera[1], fuera[2]), modo)
 
 
-def monoplaza(p, s, casco, ala, jugador, sombra_suelo=True, delantero=(1, 1), trasero=True):
-    """p: color del morro y los pontones; s: capó y trasera; ala: planos. delantero: mitades (derecha, izquierda) del
-    alerón que siguen puestas; trasero: si le queda el de atrás"""
+def monoplaza(p, s, casco, ala, jugador, sombra_suelo=True, delantero=(1, 1), trasero=True, ligero=False):
     m = Modelo(); c = m.cara; d = m.par
     ps, ss = sombra(p), sombra(s)
     # morro: tres secciones (z, media anchura abajo, arriba, y abajo, y arriba)
@@ -76,13 +65,13 @@ def monoplaza(p, s, casco, ala, jugador, sombra_suelo=True, delantero=(1, 1), tr
     c(ss, [(-34, 470, -2230), (34, 470, -2230), (150, 285, -2230), (-150, 285, -2230)], (0, 0, -1))
     # pontones: boca, tapa, costado (delante claro, detrás del color del capó) y trasera
     d(GRIS_S, [(230, 33, -640), (660, 33, -900), (660, 350, -900), (205, 400, -700)], (.3, 0, 1))
-    d(NEGRO, [(300, 90, -672), (600, 90, -856), (600, 300, -856), (290, 330, -672)], (.3, 0, 1), 1)
+    if not ligero: d(NEGRO, [(300, 90, -672), (600, 90, -856), (600, 300, -856), (290, 330, -672)], (.3, 0, 1), 1)
     d(p, [(205, 400, -700), (660, 350, -900), (686, 330, -1560), (212, 372, -1500)], (0, 1, 0))
     d(s, [(212, 372, -1500), (686, 330, -1560), (560, 290, -2130), (150, 285, -2230)], (0, 1, 0))
     d(ps, [(660, 350, -900), (660, 33, -900), (686, 33, -1560), (686, 330, -1560)], (1, 0, 0))
     d(s, [(686, 330, -1560), (686, 33, -1560), (560, 33, -2130), (560, 290, -2130)], (1, 0, 0))
     d(ss, [(560, 290, -2130), (560, 33, -2130), (150, 33, -2230), (150, 285, -2230)], (0, 0, -1))
-    if jugador:                                 # raya del costado
+    if jugador and not ligero:                  # raya del costado
         d(s, [(662, 250, -930), (662, 190, -930), (688, 190, -1540), (688, 250, -1540)], (1, 0, 0), 1)
     # caja de cambios, difusor y luz
     c(CARBON, [(-120, 285, -2230), (120, 285, -2230), (95, 262, -2850), (-95, 262, -2850)], (0, 1, 0))
@@ -106,18 +95,41 @@ def monoplaza(p, s, casco, ala, jugador, sombra_suelo=True, delantero=(1, 1), tr
         c(ala, g([(60, 40, 1110), (686, 40, 1110), (686, 46, 860), (100, 46, 860)]), None)
         c(s, g([(110, 60, 880), (686, 60, 880), (686, 130, 740), (120, 130, 740)]), None)
         c(s, g([(688, 200, 740), (688, 20, 740), (688, 20, 1110), (688, 70, 1110)]), None)
-    # suspensión y retrovisores
-    d(GRIS, [(120, 262, 330), (110, 250, 400), (690, 262, 540), (690, 262, 490)], None)
-    d(GRIS, [(155, 150, 120), (150, 140, 200), (690, 170, 520), (690, 170, 460)], None)
-    d(GRIS, [(120, 250, -2320), (118, 245, -2400), (562, 300, -2180), (562, 300, -2120)], None)
-    d(p if jugador else s, [(225, 440, -560), (330, 450, -575), (330, 515, -575), (225, 505, -560)], None)
+    if not ligero:                              # suspensión y retrovisores
+        d(GRIS, [(120, 262, 330), (110, 250, 400), (690, 262, 540), (690, 262, 490)], None)
+        d(GRIS, [(155, 150, 120), (150, 140, 200), (690, 170, 520), (690, 170, 460)], None)
+        d(GRIS, [(120, 250, -2320), (118, 245, -2400), (562, 300, -2180), (562, 300, -2120)], None)
+        d(p if jugador else s, [(225, 440, -560), (330, 450, -575), (330, 515, -575), (225, 505, -560)], None)
     # sombra (trama con huecos)
     if sombra_suelo:
         c(0x01, [(-600, 0, -2078), (0, 0, -2762), (600, 0, -2078), (0, 0, 1070)], (0, 1, 0), 2)
         c(0x01, [(-936, 0, -2395), (-936, 0, -2762), (936, 0, -2762), (936, 0, -2395)], (0, 1, 0), 2)
     # fondo: solo se ve al volcar
     c(CARBON, [(-225, 33, -420), (225, 33, -420), (48, 36, 1110), (-48, 36, 1110)], (0, -1, 0))
-    c(CARBON, [(-560, 33, -2130), (560, 33, -2130), (660, 33, -900), (-660, 33, -900)], (0, -1, 0))
+    if not ligero: c(CARBON, [(-560, 33, -2130), (560, 33, -2130), (660, 33, -900), (-660, 33, -900)], (0, -1, 0))
+    return m
+
+
+def lejano(s):
+    m = Modelo(); c = m.cara; d = m.par; ss = sombra(s)
+    c(s, [(-40, 96, 1110), (40, 96, 1110), (140, 420, -420), (-140, 420, -420)], (0, 1, .2))
+    d(BLANCO, [(40, 96, 1110), (48, 36, 1110), (225, 33, -420), (140, 420, -420)], (1, .3, .1))
+    c(NEGRO, [(-140, 420, -420), (140, 420, -420), (205, 420, -1006), (-205, 420, -1006)], (0, 1, 0))
+    c(BLANCO_S, [(-60, 800, -1006), (60, 800, -1006), (215, 400, -1006), (-215, 400, -1006)], (0, 0, 1))
+    d(s, [(0, 800, -1006), (215, 400, -1006), (150, 285, -2230), (0, 470, -2230)], (1, .6, 0))
+    d(BLANCO, [(205, 400, -700), (660, 350, -900), (560, 290, -2130), (150, 285, -2230)], (0, 1, 0))
+    d(s, [(660, 350, -900), (660, 33, -900), (560, 33, -2130), (560, 290, -2130)], (1, 0, 0))
+    c(ss, [(-560, 290, -2130), (560, 290, -2130), (560, 33, -2130), (-560, 33, -2130)], (0, 0, -1))
+    c(GRIS_S, [(-660, 350, -900), (660, 350, -900), (660, 33, -900), (-660, 33, -900)], (0, 0, 1))
+    c(BLANCO, [(-458, 700, -2560), (458, 700, -2560), (458, 810, -2979), (-458, 810, -2979)], None)
+    d(s, [(460, 860, -2979), (460, 289, -2979), (460, 400, -2529), (460, 790, -2529)], None)
+    c(BLANCO, [(-686, 40, 1110), (686, 40, 1110), (686, 130, 740), (-686, 130, 740)], None)
+    for x0, x1, z, r in ((636, 946, 515, 250), (560, 969, -2150, 283)):
+        a, b = r * .8, r * .8
+        d(0x16, [(x0, r + b, z + a), (x1, r + b, z + a), (x1, r + b, z - a), (x0, r + b, z - a)], (0, 1, 0))
+        d(CARBON, [(x0, r + b, z - a), (x1, r + b, z - a), (x1, 0, z - a), (x0, 0, z - a)], (0, 0, -1))
+        d(CARBON, [(x0, r + b, z + a), (x1, r + b, z + a), (x1, 0, z + a), (x0, 0, z + a)], (0, 0, 1))
+        d(NEGRO, [(x1, r + b, z + a), (x1, r + b, z - a), (x1, 0, z - a), (x1, 0, z + a)], (1, 0, 0))
     return m
 
 
@@ -137,18 +149,14 @@ def rueda(m, x0, x1, r):
 
 
 def cabina(alero=(1, 1)):
-    """el coche visto por el piloto (ojo en 0, 640, -704, mirando al frente). Nada por detrás de z = -606: ahí corta el plano cercano.
-    Sencillo a propósito: la versión con parabrisas, relojes, espejos y brazos recargaba la vista (23/12/2026)"""
     m = Modelo(); c = m.cara; d = m.par
     # morro: rojo por arriba y blanco por los lados, como por fuera
     e = [(1000, 44, 112, 92, 80), (250, 92, 292, 196, 216), (-430, 150, 440, 310, 366)]
     for (z0, t0, y0, a0, b0), (z1, t1, y1, a1, b1) in zip(e, e[1:]):
         c(ROJO, [(-t0, y0, z0), (t0, y0, z0), (t1, y1, z1), (-t1, y1, z1)], (0, 1, .2))
         d(BLANCO if z0 == 250 else BLANCO_S, [(t0, y0, z0), (a0, b0, z0), (a1, b1, z1), (t1, y1, z1)], (1, .6, 0))
-    # borde del habitáculo y hueco
     d(BLANCO, [(190, 432, -430), (330, 392, -430), (540, 392, -600), (300, 412, -600)], (.4, 1, 0))
     d(GRANATE, [(180, 436, -430), (194, 430, -430), (306, 408, -600), (282, 418, -600)], None, 1)     # filo del hueco
-    # interior gris, como en VR: en negro no se distinguían ni el volante ni las manos
     c(GRIS_S, [(-190, 432, -430), (190, 432, -430), (300, 412, -600), (-300, 412, -600)], (0, 1, 0), 2)
     c(NEGRO, [(-150, 440, -430), (150, 440, -430), (192, 432, -442), (-192, 432, -442)], None, 1)
     # suspensión: un brazo arriba y otro abajo
@@ -165,9 +173,6 @@ def cabina(alero=(1, 1)):
 
 
 def volante():
-    """volante y manos, centrados en el eje y de cara al piloto (z hacia delante): el 68000 le pone la matriz con el giro. La
-    postura, el tamaño y los colores son los de las manos de VR (guante blanco por fuera y rojo por dentro, y el antebrazo pasa por
-    detrás de la cámara: solo asoma al girar), pero redondeadas: tubos de seis caras en vez de cajas"""
     m = Modelo(); c = m.cara
     P = lambda r, g, z=0: (r * math.cos(math.radians(g)), r * math.sin(math.radians(g)), z)
     for g in range(0, 360, 30):                 # aro
@@ -209,8 +214,6 @@ MANGA, MANGA_S = AZUL, 0x46
 
 
 def sega():
-    """el del jugador con las ruedas puestas, en una pieza, centrado y con los colores de la pantalla de SEGA: ahí la paleta
-    solo trae el azul (1), el negro (2) y siete grises (3-9); el rojo, el granate y el amarillo se los pone paleta_sega (10-12)"""
     C = {0: 2, 1: 3, 2: 9, 3: 10, 4: 1, 5: 12, 6: 4, 7: 6, 8: 8, 15: 11}
     m = monoplaza(BLANCO, ROJO, AMARILLO, BLANCO, True)
     for r, x0, x1, y, z in ((250, 636, 946, 250, 515), (283, 560, 969, 283, -2150)):
@@ -221,11 +224,10 @@ def sega():
     return m
 
 
-ESCALA = .72                                    # el coche de la pantalla de SEGA, para que pegue con las letras
+ESCALA = .72
 
 
 def pista():
-    """carretera de la pantalla de SEGA (bolos.py): suelo en y = 0, letras en z = 0. Firme, bandas rojas y blancas y línea a trazos"""
     m = Modelo()
     Z = [-480, -330, -150, 60, 320, 650, 1050, 1550, 2200, 3100, 4400, 6400, 9500, 15000]
     for i, (z0, z1) in enumerate(zip(Z, Z[1:])):
@@ -248,10 +250,11 @@ def modelos():
     M = {}
     M["cab"] = cabina(); M["cab_g"] = cabina((1, 0)); M["volante"] = volante()
     J = (BLANCO, ROJO, AMARILLO, BLANCO, True)
-    # variantes del jugador: entero y los dos golpes de VR (medio alerón delantero; además, el trasero), con y sin sombra
     for nom, kw in (("jug", {}), ("jug_g1", dict(delantero=(0, 1))), ("jug_g2", dict(delantero=(0, 1), trasero=False))):
         M[nom] = monoplaza(*J, **kw); M[nom + "_v"] = monoplaza(*J, sombra_suelo=False, **kw)
-    # rivales, con los colores de cada equipo de VR
+        for co, s, h in (("azu", AZUL, ROJO), ("roj", ROJO, AMARILLO)):         # 2 jugadores
+            z = nom.replace("jug", co); A = (BLANCO, s, h, BLANCO, True)
+            M[z] = monoplaza(*A, ligero=True, **kw); M[z + "_v"] = monoplaza(*A, sombra_suelo=False, ligero=True, **kw)
     M["riv0"] = monoplaza(AMARILLO, AZUL, BLANCO, BLANCO, False)
     M["riv1"] = monoplaza(AZUL, VERDE, AMARILLO, ROJO, False)
     M["riv2"] = monoplaza(VERDE, AMARILLO, BLANCO, AMARILLO, False)
@@ -268,6 +271,7 @@ def modelos():
     for l in (-1, 1): rueda(m, 636 * l, 946 * l, 250)
     m = M["tras"] = Modelo()
     for l in (-1, 1): rueda(m, 560 * l, 969 * l, 283)
+    M["lej_azu"] = lejano(AZUL); M["lej_roj"] = lejano(ROJO)
     M["sega"] = sega(); M["pista"] = pista(); M["huella"] = huella()
     return M
 
@@ -275,7 +279,10 @@ def modelos():
 def main(sal):
     t = ["| Lo escribe coches.py (no tocar a mano): monoplazas detallados, en el formato de modelos del SVP.",
          '        .section .p1f7900,"ax"', "coches_ini:"]
-    for nom, m in modelos().items():
+    sitio = lambda n: 1 if n[:3] in ("azu", "roj") else 2 if n[:3] == "lej" else 0               # los de 2 jugadores, en otros huecos: ahí no caben
+    for nom, m in sorted(modelos().items(), key=lambda x: sitio(x[0])):
+        if nom == "azu": t += ['        .section .p1e0000,"ax"', "coches2_ini:"]
+        if nom == "lej_azu": t += ['        .section .p1ff400,"ax"', "coches3_ini:"]
         t.append("coche_%s:" % nom)
         t.append("        .word   %d" % (len(m.caras) - 1))
         for col, fl, q in m.caras:

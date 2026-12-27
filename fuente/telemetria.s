@@ -1,20 +1,24 @@
-| Telemetría: START apretado 3 segundos (al pulsarlo el juego se pausa, y sigue apretado). Las cuentas empiezan de cero en cada
-| carrera o Free Run y solo cuestan unos ciclos por imagen. La página no vuelve al juego: se sale con RESET.
-        .equ    T_N, TEL                | imágenes que han durado 0-2, 3, 4, 5, 6, 7 o más fotogramas (8 palabras)
+| Virtua Racing Remastered (LudoAnálisis Crucial). Licencia MIT. Pantalla de datos, mando de 6 botones y coches de la repetición. Lo incluye veinte.s.
+
+        .equ    T_N, TEL
         .equ    T_FOT, TEL+16           | fotogramas de todas ellas (largo)
         .equ    T_IMG, TEL+20           | imágenes (largo)
         .equ    T_SVP, TEL+24           | fotogramas de retraso esperando al SVP…
         .equ    T_CPU, TEL+26           | … y al 68000
         .equ    T_VF, TEL+28            | tramo en curso: fotogramas e imágenes
         .equ    T_VI, TEL+30
-        .equ    T_PF, TEL+32            | el peor tramo (de unos 300 fotogramas): fotogramas, imágenes y vuelta
+        .equ    T_PF, TEL+32
         .equ    T_PI, TEL+34
         .equ    T_PV, TEL+36
         .equ    T_ABC, TEL+38           | lecturas seguidas del mando con START, en pausa
         .equ    T_LINEA, TEL+0xF4
+| 2 jugadores:
+        .equ    T_ED, TEL+0x28          | fotogramas de la imagen en curso
+        .equ    T_OV, TEL+0x2A
+        .equ    T_CHIP, TEL+0x2C
+        .equ    T_C, TEL+0x2E           | … y cuántas imágenes van con menos de 3, 3, 4, 5 y más
+        .equ    T_LIN, TEL+0x38
         .section .p0eaa40,"ax"
-| rep_orden: los coches nuevos, también en la repetición (bucle $2569A, el motor de VR). Se cambian los modelos justo antes de la orden:
-| el SVP hace la geometría al recibirla y VR no vuelve a escribir los suyos hasta el paso siguiente
 rep_orden:
         tst.w   0x30FE0E                | vista de cabina: como estaba
         bne.s   9f
@@ -36,12 +40,10 @@ rep_orden:
         movem.l (%sp)+,%d0-%d7/%a0-%a4
 9:      move.w  D90A,0x30FE08
         rts
-| fondo_negro: al acabar una línea. El azul de los bordes de la tele llega así siempre a la misma altura (hasta la v0.991 bajaba hasta la
-| 191 o la 199, según el fotograma, y se le veía dar tirones). Dentro de la imagen no asoma: el cielo del plano B lo tapa (marcador)
 fondo_negro:
         movem.l %d1-%d2/%a0,-(%sp)
         lea     0xC00009,%a0
-3:      cmpi.b  #25,-1(%a0)             | siempre en la misma línea
+3:      cmpi.b  #25,-1(%a0)
         bcs.s   3b
         move.b  #0x86,%d1
         moveq   #60,%d2
@@ -53,7 +55,6 @@ fondo_negro:
         move.w  #0x8700,-5(%a0)
         movem.l (%sp)+,%d1-%d2/%a0
         rts
-| filas: D0 (una celda) en las filas 0-1 y 56-63 del plano B, que VR deja vacías encima del dibujo del cielo
 filas:  movem.l %d1/%a5-%a6,-(%sp)
         lea     0xC00004,%a5
         lea     0xC00000,%a6
@@ -67,12 +68,15 @@ filas:  movem.l %d1/%a5-%a6,-(%sp)
         dbra    %d1,1b
         movem.l (%sp)+,%d1/%a5-%a6
         rts
-| encender_fija: en carrera, siempre al acabar la línea 9. Si no, unas imágenes empezaban en la 8 y otras en la 11, y al rótulo de las
-| revoluciones (que empieza en la 10) le bailaba la primera fila
 encender_fija:
-        cmpi.w  #1,MODO
+        cmpi.w  #2,MODO
+        bne.s   3f
+4:      cmpi.b  #16,0xC00008
+        bcs.s   4b
+        bra.s   2f
+3:      cmpi.w  #1,MODO
         bne.s   2f
-1:      cmpi.b  #9,0xC00008
+1:      cmpi.b  #8,0xC00008
         bcs.s   1b
 2:      jmp     encender
         .balign 2
@@ -86,25 +90,105 @@ nubes_sat:
         cmpi.w  #2,NUBES
         bne.s   9f
         move.w  #1,NUBES
-        move.l  #0x72000003,(%a5)
-        move.l  #31,(%a6)               | sprite 0: enlaza con los avisos y el mapa, y el último de estos (58), con las nubes
+        jsr     sprite0
         move.w  0xFFD8D4,%d4
         bset    #4,%d4
         move.w  %d4,(%a5)
         COPIA   0x28, NUBES_SPR, 0x7208, 0x83
         move.w  0xFFD8D4,(%a5)
 9:      rts
+        .equ LEJOS_DOS, 900
+        .equ DOS_MOD, TEL+0x70
+dos_orden:
+        movem.l %d0-%d3/%a0-%a2,-(%sp)
+        lea     0x30EC40,%a0
+        lea     DOS_MOD,%a1
+        move.l  #0x080FFA00+(coche_lej_azu-coches3_ini)/2,%d3
+        moveq   #1,%d2
+1:      lea     0x280(%a0),%a2
+        move.w  2(%a2),%d0
+        sub.w   2(%a0),%d0
+        bpl.s   2f
+        neg.w   %d0
+2:      move.w  6(%a2),%d1
+        sub.w   6(%a0),%d1
+        bpl.s   2f
+        neg.w   %d1
+2:      cmp.w   %d0,%d1
+        bcc.s   2f
+        move.w  %d0,%d1                 | la mayor de las dos
+2:      cmp.l   0x26(%a2),%d3
+        beq.s   3f
+        moveq   #1,%d0
+        cmpi.w  #LEJOS_DOS+50,%d1       | está el entero: ¿se ha alejado?
+        bcs.s   4f
+        move.l  0x26(%a2),(%a1)
+        move.l  %d3,0x26(%a2)
+        moveq   #0,%d0
+        bra.s   4f
+3:      cmpi.w  #LEJOS_DOS,%d1
+        bcc.s   5f
+        move.l  (%a1),0x26(%a2)
+        moveq   #1,%d0
+4:      move.w  %d0,0x40(%a2)
+        move.w  %d0,0x80(%a2)
+        move.w  %d0,0xC0(%a2)
+5:      lea     0x500(%a0),%a0
+        addq.l  #4,%a1
+        move.l  #0x080FFA00+(coche_lej_roj-coches3_ini)/2,%d3
+        dbra    %d2,1b
+        movem.l (%sp)+,%d0-%d3/%a0-%a2
+        move.w  D90A,0x30FE08
+        rts
+        .pushsection .p01e200,"ax"          | (.nuevo está lleno)
+        .equ MARCHA_V, TEL+0x7C         | marcha enseñada + 1 (0: ninguna) y copias que faltan
+marcha_spr:
+        cmpi.w  #4,D8E4
+        bne     9f
+        cmpi.w  #0x0101,0xFF8002
+        bne     9f
+        tst.b   0xFFD30F
+        beq     9f
+        move.w  0xFF907C,%d0
+        addq.w  #1,%d0
+        cmp.b   MARCHA_V,%d0
+        beq.s   1f
+        move.b  %d0,MARCHA_V
+        move.b  #3,MARCHA_V+1
+1:      tst.b   MARCHA_V+1
+        beq.s   9f
+        subq.b  #1,MARCHA_V+1
+        move.w  0xFFD8D4,%d4
+        bset    #4,%d4
+        move.w  %d4,(%a5)
+        COPIA   0x60, 0xFF8B40, 0x63A0, 0x82
+        move.w  0xFFD8D4,(%a5)
+9:      rts
+| sprite0: la marcha, o nada en automático. Lo ponen los dos sitios que rehacen la tabla
+sprite0:
+        move.l  #0x72000003,(%a5)
+        tst.b   0xFFD30F
+        beq.s   1f
+        tst.b   MARCHA_V
+        beq.s   1f
+        move.l  #((188+128)<<16)+0x091F,(%a6)   | y, 3 x 2 teselas, y sigue en el 31
+        move.l  #0xA51D0000+224+128,(%a6)
+        rts
+1:      move.l  #31,(%a6)
+        rts
+        .popsection
 tel_ini:
+        clr.w   MARCHA_V
         movem.l %d0/%a0,-(%sp)
         lea     TEL,%a0
-        moveq   #9,%d0
+        moveq   #17,%d0
 1:      clr.l   (%a0)+
         dbra    %d0,1b
         clr.w   MAPA_V
         clr.w   MAPA
         movem.l (%sp)+,%d0/%a0
         rts
-tel_fotograma:                          | un fotograma más con la misma imagen; pasados los 3 que tocan, ¿a quién se espera?
+tel_fotograma:
         addq.w  #1,EDAD
         cmpi.w  #4,EDAD
         bcs.s   9f
@@ -121,6 +205,7 @@ tel_imagen:
         moveq   #0,%d0
         move.w  EDAD,%d0
         clr.w   EDAD
+tel_img2:
         add.l   %d0,T_FOT
         addq.l  #1,T_IMG
         add.w   %d0,T_VF
@@ -145,16 +230,83 @@ tel_imagen:
 3:      clr.l   T_VF
 9:      movem.l (%sp)+,%d0-%d1/%a0
         rts
+tel_dos:
+        movem.l %d0-%d2/%a0,-(%sp)
+        cmpi.w  #20,%d0
+        bcc     9f                      | en pausa no se cuenta
+        moveq   #0,%d1
+        move.w  T_OV,%d1
+        beq.s   1f
+        sub.w   %d1,T_OV
+        add.w   %d1,T_CPU
+        add.w   %d1,T_ED
+        tst.w   0x30FE02
+        bne.s   1f
+        add.w   %d1,T_CHIP
+1:      addq.w  #1,T_ED
+        cmpi.w  #16,%d0
+        bne.s   2f
+        addq.w  #1,T_SVP
+        bra.s   4f
+2:      moveq   #0,%d2
+        move.b  0xC00008,%d2
+        tst.w   %d1
+        beq.s   3f
+        cmpi.w  #215,%d2
+        bcs.s   1f
+        subq.w  #1,%d1
+1:      mulu.w  #262,%d1
+        add.l   %d1,%d2
+3:      lea     T_LIN,%a0
+        add.l   %d2,0(%a0,%d0.w)
+        cmpi.w  #12,%d0
+        bne.s   9f
+4:      move.w  D8DE,%d1
+        cmpi.w  #20,%d1
+        bne.s   5f
+        move.w  0xFFD924,%d1
+5:      tst.w   %d1
+        bne.s   9f
+        moveq   #0,%d1
+        move.w  T_CHIP,%d1
+        clr.w   T_CHIP
+        subq.w  #2,%d1
+        bpl.s   6f
+        moveq   #0,%d1
+6:      cmpi.w  #4,%d1
+        bls.s   7f
+        moveq   #4,%d1
+7:      add.w   %d1,%d1
+        lea     T_C,%a0
+        addq.w  #1,0(%a0,%d1.w)
+        movem.l (%sp)+,%d0-%d2/%a0
+        movem.l %d0-%d1/%a0,-(%sp)
+        moveq   #0,%d0
+        move.w  T_ED,%d0
+        clr.w   T_ED
+        bra     tel_img2                | (recupera los registros y vuelve)
+9:      movem.l (%sp)+,%d0-%d2/%a0
+        rts
+        .equ    T_PESO, 2
 tel_mando:                              | D0 = botones del mando 1
+        cmpi.l  #0x24D2E,0xFF0002       | 2 jugadores: cualquiera de los dos mandos
+        bne.s   2f
+        tst.b   0xFFD8CE
+        bmi.s   1f
         tst.b   %d0                     | START es el bit 7: vale con cualquier otro botón apretado
         bpl.s   8f
-        cmpi.w  #20,0xFFD8DE            | solo en pausa y en nuestros dos bucles
+        bra.s   1f
+2:      tst.b   %d0
+        bpl.s   8f
+        cmpi.w  #1,MODO                 | solo en nuestros bucles
         bne.s   8f
-        cmpi.w  #1,MODO
-        bne.s   8f
-        addq.w  #1,T_ABC
+1:      addq.w  #1,T_ABC
+        cmpi.w  #20,0xFFD8DE
+        beq.s   3f
+        addq.w  #T_PESO,T_ABC
+3:
         cmpi.w  #180,T_ABC
-        bcc.s   tel_pagina
+        bcc     tel_pagina
         rts
 8:      clr.w   T_ABC
         rts
@@ -190,14 +342,14 @@ tel_pagina:
         lea     0xFFF000,%sp
         lea     0xC00004,%a5
         lea     0xC00000,%a6
-        move.w  #0x100,0xA11100         | Z80 parado y sin sonido
+        move.w  #0x100,0xA11100
         move.w  #0x100,0xA11200
         move.b  #0x9F,0xC00011
         move.b  #0xBF,0xC00011
         move.b  #0xDF,0xC00011
         move.b  #0xFF,0xC00011
         move.w  (%a5),%d7
-        move.w  #0xFFFF,%d0             | por si hay un DMA a medias, pero sin esperar siempre
+        move.w  #0xFFFF,%d0
 1:      move.w  (%a5),%d1
         btst    #1,%d1
         dbeq    %d0,1b
@@ -206,8 +358,8 @@ tel_pagina:
 1:      move.w  (%a0)+,(%a5)
         dbra    %d0,1b
         move.l  #0x40000000,(%a5)       | VRAM a cero
-        move.w  #0x3FFF,%d0             | (con `move`: `clr` lee antes de escribir, y leer el VDP en modo de escritura deja parada la
-        moveq   #0,%d1                  | consola de verdad. Los emuladores, no: le pasó a la v0.991)
+        move.w  #0x3FFF,%d0
+        moveq   #0,%d1
 1:      move.l  %d1,(%a6)
         dbra    %d0,1b
         move.l  #0x40000010,(%a5)
@@ -230,11 +382,14 @@ tel_pagina:
         move.l  %d0,(%a6)
         dbra    %d2,2b
 
-
-        TLIN    1,"VIRTUA RACING REMASTERED V0.993"
+        TLIN    1,"VIRTUA RACING REMASTERED V0.9993"
         TLIN    2,"TELEMETRIA: HAZ UNA FOTO Y MANDALA"
         TLIN    4,"MODO "
-        tst.w   LIBRE
+        cmpi.l  #0x24D2E,0xFF0002
+        bne.s   3f
+        TTX     "2 JUGADORES"
+        bra.s   2f
+3:      tst.w   LIBRE
         bne.s   1f
         TTX     "CARRERA"
         bra.s   2f
@@ -251,7 +406,7 @@ tel_pagina:
         TLIN    5,"CONSOLA "
         move.b  0xA10001,%d1
         bsr     tel_hex2
-        move.w  #600,%d6                | fotogramas por segundo, x10
+        move.w  #600,%d6
         btst    #0,%d7
         bne.s   1f
         TTX     " 60 HZ"
@@ -284,7 +439,40 @@ tel_pagina:
         TTX     "  FOTOGRAMAS "
         move.l  T_FOT,%d1
         bsr     tel_dec
-        TLIN    11,"DURAN 3 (20 FPS)  "
+        cmpi.l  #0x24D2E,0xFF0002
+        bne     1f
+        TLIN    11,"DURAN 4 (15 FPS)  "
+        move.w  T_N+8,%d1
+        bsr     tel_parte
+        TLIN    12,"DURAN 5 (12 FPS)  "
+        move.w  T_N+10,%d1
+        bsr     tel_parte
+        TLIN    13,"DURAN 6 (10 FPS)  "
+        move.w  T_N+12,%d1
+        bsr     tel_parte
+        TLIN    14,"DURAN 7 O MAS     "
+        move.w  T_N+14,%d1
+        bsr     tel_parte
+        TLIN    15,"CHIP "
+        .irp    n, 0, 1, 2, 3, 4
+        move.w  #\n,%d1
+        addi.w  #18,%d1                 | cifras 2 a 6 (2: hasta 2; 6: 6 o más)
+        bsr     tel_pon
+        TTX     ":"
+        moveq   #0,%d1
+        move.w  T_C+2*\n,%d1
+        bsr     tel_dec
+        TTX     " "
+        .endr
+        TLIN    16,"CONSOLA, LINEAS "
+        .irp    n, 0, 4, 8, 12
+        move.l  T_LIN+\n,%d1
+        move.l  T_IMG,%d2
+        bsr     tel_media
+        TTX     " "
+        .endr
+        bra     2f
+1:      TLIN    11,"DURAN 3 (20 FPS)  "
         move.w  T_N+6,%d1
         bsr     tel_parte
         TLIN    12,"DURAN 4 (15 FPS)  "
@@ -299,7 +487,7 @@ tel_pagina:
         TLIN    15,"DURAN 7 O MAS     "
         move.w  T_N+14,%d1
         bsr     tel_parte
-        TLIN    17,"ESPERAS AL CHIP SVP  "
+2:      TLIN    17,"ESPERAS AL CHIP SVP  "
         moveq   #0,%d1
         move.w  T_SVP,%d1
         bsr     tel_dec
@@ -334,7 +522,7 @@ tel_pagina:
         move.b  #0x78,1(%a1)
         nop
         TW      (%a1)
-        TLIN    22,"DMA "               | cuatro palabras de la memoria del SVP y cuatro de la ROM, por DMA a la VRAM y leídas
+        TLIN    22,"DMA "
         move.l  #0x11112222,(%a1)
         move.l  #0x33334444,4(%a1)
         move.l  #0x31FF00,%d2
@@ -349,7 +537,6 @@ tel_pagina:
         TLIN    26,"PARA SALIR, PULSA RESET"
 1:      bra.s   1b
 
-| tel_fps: D1 imágenes en D2 fotogramas, con un decimal (D6 = fotogramas por segundo x10)
 tel_fps:
 1:      cmpi.l  #0xFFFF,%d2             | que quepan en 16 bits
         bls.s   2f
@@ -364,7 +551,7 @@ tel_fps:
         divu.w  #10,%d1
         move.l  %d1,-(%sp)
         andi.l  #0xFFFF,%d1
-        bsr.s   tel_dec
+        bsr     tel_dec
         moveq   #14,%d1                 | .
         bsr     tel_pon
         move.w  (%sp),%d1
@@ -373,13 +560,27 @@ tel_fps:
         bra     tel_pon
 9:      moveq   #13,%d1                 | -: aún no hay datos
         bra     tel_pon
+| tel_media: D1 / D2, sin decimales
+tel_media:
+1:      cmpi.l  #0xFFFF,%d2
+        bls.s   2f
+        lsr.l   #1,%d1
+        lsr.l   #1,%d2
+        bra.s   1b
+2:      tst.w   %d2
+        beq.s   3f
+        divu.w  %d2,%d1
+        andi.l  #0xFFFF,%d1
+        bra     tel_dec
+3:      moveq   #13,%d1
+        bra     tel_pon
 | tel_parte: D1.w y su tanto por ciento de las imágenes
 tel_parte:
         moveq   #0,%d3
         move.w  %d1,%d3
         moveq   #0,%d1
         move.w  %d3,%d1
-        bsr.s   tel_dec
+        bsr     tel_dec
         TTX     "  "
         move.l  %d3,%d1
         mulu.w  #100,%d1
@@ -491,7 +692,7 @@ tel_hex1:   andi.w  #15,%d1
         addq.w  #7,%d1
 1:      addi.w  #16,%d1
         bra.s   tel_pon
-tel_cuatro: moveq   #3,%d2                  | por palabras: los registros del SVP y la consola van de 16 en 16
+tel_cuatro: moveq   #3,%d2
 1:      move.w  (%a0)+,%d1
         bsr.s   tel_hex4
         move.w  (%a0)+,%d1

@@ -1,20 +1,14 @@
-"""construir.py ROM_ORIGINAL [--salida CARPETA] — ensambla veinte.s y saca el parche de Virtua Racing a 20 fps.
-
-Cada sección `.pXXXXXX` de veinte.s va a la dirección XXXXXX de la ROM (parches sobre el código de VR) y `.nuevo`
-al hueco libre del final (desde NUEVO). Sale en CARPETA (por defecto, la carpeta de trabajo de este script):
-  vr_20fps.ips       el parche (lo único que se puede repartir)
-  vr_20fps.bin       la ROM parcheada, solo para probarla (NO se reparte)
-  veinte.lst         el listado del ensamblador
-Hace falta SGDK (https://github.com/Stephane-D/SGDK), por su ensamblador de 68000: --sgdk CARPETA o la variable GDK.
-Corrige la suma de control de la cabecera (0x18E). Avisa si algo pisa código que no es el esperado."""
+"""construir.py ROM_ORIGINAL --salida CARPETA --sgdk CARPETA: primer paso. Hace falta SGDK (https://github.com/Stephane-D/SGDK), por su ensamblador
+de 68000. Deja en la carpeta vr_20fps.bin, una ROM intermedia; siguen consola.py y rapido.py. Las ROM parcheadas no se comparten."""
 import argparse, os, re, struct, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 BIN = ""                                # SGDK/bin, lo pone main()
 NUEVO = 0x1F4000
 HUECO_SVP = (0x00F08A, 0x018000)        # hueco de 0xFF dentro del espacio de programa del SVP ($7845-$C000 en palabras)
-# lo que tiene que haber en la ROM original antes de parchear (para no pisar otra versión)
 ESPERADO = {
+    0x024CA2: "4eb90002c4bc",
+    0x024D36: "3038d8de227b00044ed1",
     0x002728: "0c040007",
     0x003176: "08300007",
     0x001DF4: "4c000f84",
@@ -131,7 +125,7 @@ def main():
             sys.exit(f"La ROM no es la esperada en {dire:06X}: {rom[dire:dire + len(esp) // 2].hex()}")
     nuevo = bytearray(rom)
     for dire, datos in trozos.items():
-        if (dire >= NUEVO or HUECO_SVP[0] <= dire < HUECO_SVP[1] or 0x01C0C0 <= dire < 0x020000 or 0x130300 <= dire < 0x138000 or 0x0BCA00 <= dire < 0x0C0000 or 0x0E7A00 <= dire < 0x0F0000) and any(b != 0xFF for b in rom[dire:dire + len(datos)]):
+        if (dire >= NUEVO or HUECO_SVP[0] <= dire < HUECO_SVP[1] or 0x01C0C0 <= dire < 0x020000 or 0x130300 <= dire < 0x138000 or 0x0BCA00 <= dire < 0x0C0000 or 0x0E7A00 <= dire < 0x0F0000 or 0x1E0000 <= dire < 0x1E5000) and any(b != 0xFF for b in rom[dire:dire + len(datos)]):
             sys.exit(f"El hueco de {dire:06X} no está libre")
         if o.solo_svp and dire >= 0x20000:
             continue

@@ -1,8 +1,4 @@
-"""cartela.py [vista.png]: escribe cartela.s, el rótulo REMASTERED de la cartela de la intro.
-
-La cartela de VR es un dibujo de 256x192 a 4 bits en la ROM: la mitad de abajo empieza en $FCC40 (128 bytes por fila) y
-bajo el logotipo le sobran 57 filas de azul liso. Aquí solo se reescriben esas filas, así que baja, sube y se funde con
-ella sin gastar nada. Colores de la paleta: 1 negro, 2 blanco, 3 granate, 4 azul, 5 amarillo."""
+"""cartela.py -> cartela.s: el rótulo REMASTERED. Se lanza a mano si se cambia."""
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -16,7 +12,7 @@ def dibujo():
     F = ImageFont.truetype(FUENTE, 27 * k)
     x0, y0, x1, y1 = F.getbbox(txt)
     g = Image.new("L", (x1 - x0, y1 - y0)); ImageDraw.Draw(g).text((-x0, -y0), txt, 255, F)
-    w, h = 204, 20                                  # ancho y alto en pantalla, antes de inclinar
+    w, h = 204, 20
     g = g.resize((w * k, h * k))
     inc = 6                                         # cursiva
     s = Image.new("L", ((w + inc) * k, h * k))

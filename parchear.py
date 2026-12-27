@@ -1,4 +1,4 @@
-"""parchear.py ROM [SALIDA]: aplica Virtua Racing Remastered v0.993 a tu copia de Virtua Racing (USA).
+"""parchear.py ROM [SALIDA]: aplica Virtua Racing Remastered v0.9993 a tu copia de Virtua Racing (USA).
 
 Solo necesita Python 3. A diferencia de los programas de parches IPS, comprueba la ROM antes de tocar nada y el resultado
 antes de guardarlo. Tu ROM no se modifica: escribe un archivo nuevo. El .ips, en la misma carpeta que este script.
@@ -10,10 +10,11 @@ import zlib
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ANTES = 0x7E1A324A
-DESPUES = 0x9B9B1D01
-IPS = "Virtua_Racing_Remastered_v0.993.ips"
+DESPUES = 0x4897A130
+IPS = "Virtua_Racing_Remastered_v0.9993.ips"
 VIEJAS = (0x87114415, 0xE13F36A6, 0xF1A9F401, 0x3EA08F56, 0xD2868049, 0x548A6BB8,
-          0x9504DBA1, 0x3C2571B9, 0x6F740BB7, 0x9BA804F0)       # de la v0.9 a la v0.992
+          0x9504DBA1, 0x3C2571B9, 0x6F740BB7, 0x9BA804F0,
+          0x1249475E, 0x304D81D5, 0x526C7BDB, 0x5D20E378, 0x99C6FAFD, 0x9B9B1D01, 0xB9F5BA46, 0xCAF1567C, 0xEE58EDCC)       # de la v0.9 a la v0.9992
 
 
 def aplicar(rom, ips):
@@ -41,7 +42,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     entrada = sys.argv[1]
-    salida = sys.argv[2] if len(sys.argv) == 3 else os.path.join(os.path.dirname(os.path.abspath(entrada)), "Virtua Racing Remastered v0.993.md")
+    salida = sys.argv[2] if len(sys.argv) == 3 else os.path.join(os.path.dirname(os.path.abspath(entrada)), "Virtua Racing Remastered v0.9993.md")
     with open(entrada, "rb") as f:
         rom = f.read()
     crc = zlib.crc32(rom)

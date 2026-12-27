@@ -1,10 +1,4 @@
-"""bolos.py [salida.s]: la escena de la pantalla de SEGA en la que el coche derriba las letras como bolos.
-
-Escribe bolos.s (lo incluye veinte.s): por imagen (15 por segundo), 11 objetos de 7 palabras: visible, x, y, z y ángulos x, y, z
-(4096 = una vuelta). Los objetos 0-7 son las piezas de las letras (dos por letra, que se mueven juntas), el 8 es el coche, el 9 la
-carretera y el 10 las sombras de las letras (coches.py). También los cinco pasos de paleta del destello a la escena.
-El mundo: suelo en y = 0, letras en z = 0, el coche viene de z > 0. La cámara mira hacia abajo CABECEO grados.
-VR gira M = Rz(-z)·Rx(-x)·Ry(-y); el alcance de la pantalla es |x| <= 2z, |y| <= 1,5z."""
+"""bolos.py -> bolos.s: la escena de los bolos. Lo lanza construir.py."""
 import math
 import os
 import sys
@@ -19,7 +13,6 @@ X = (-588, -196, 196, 588)
 ALTO = 253                                      # media altura de las letras
 MORRO = 1110 * ESCALA
 PALETA = (0, 0xE80, 0, 0x222, 0x444, 0x666, 0x888, 0xAAA, 0xCCC, 0xEEE, 0x22E, 0x008, 0x0CE, 0, 0, 0)
-# golpe de cada letra: imágenes de retraso, velocidad x, y, z y giros por imagen (x, y, z). La E vuela hacia la cámara
 GOLPE = ((1, -66, 70, -14, (150, 230, 260)), (0, 13, 84, -36, (-250, 40, 60)),
          (0, 46, 104, 40, (330, -140, -240)), (1, 74, 74, 6, (-170, -300, -330)))
 GRAVEDAD = 8
@@ -39,7 +32,6 @@ VISTA = eje("x", math.radians(-CABECEO))        # del mundo a la cámara
 
 
 def ve(vis, p, ang):
-    """el objeto visto desde la cámara: sitio y ángulos de VR"""
     q = VISTA @ (np.array(p, float) - CAMARA); M = VISTA @ giro(*ang)
     x = -math.asin(max(-1, min(1, M[2, 1]))); y = -math.atan2(-M[2, 0], M[2, 2]); z = -math.atan2(-M[0, 1], M[1, 1])
     a = [round(v * 4096 / 2 / math.pi) & 4095 for v in (x, y, z)]

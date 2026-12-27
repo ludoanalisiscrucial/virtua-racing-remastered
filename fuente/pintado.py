@@ -1,15 +1,4 @@
-"""pintado.py ROM_ORIGINAL -> pintado.s : lo que pinta los poligonos en el SVP, con la misma imagen que el original
-y un 40 % menos de instrucciones. Lo lanza construir.py; pintado.s no se toca a mano.
-
-- Relleno (poli, seg, linea, fin): direcciones, mascaras y saltos salen de tablas en vez de calcularse en cada linea.
-  aF0 y aF1 guardan la x MAS la direccion de su tabla (TX a la izquierda, TD a la derecha): prog[A] da el dato directo.
-  Las lineas se cuentan una vez por tramo entre dos cambios de arista, no dos veces por linea.
-  Cuatro copias: l trama, s liso, y m y t (las mismas) si el color lleva un 0, que hay que pintar de verdad: el modo
-  0x4418 se salta los nibbles a 0. Las tramas transparentes a proposito (a[3] con el bit 0x400) van por la l.
-- carga: si el poligono cabe entero en pantalla, las dos cadenas de aristas se leen del propio poligono (anillo de 8
-  palabras) sin pasar por las listas de recorte. Si no cabe, sigue el original ($B7) y vuelve en `listas`.
-- proyecta: los 4 vertices seguidos.
-"""
+"""pintado.py ROM_ORIGINAL -> pintado.s: el pintado de polígonos para el SVP. Lo lanza construir.py."""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +26,6 @@ def tablas():
     t.l("TE")                                   # como TD, pero la palabra entera va en el centro
     for x in range(-PAD, 256 + PAD): t.d((0xF000, 0xFF00, 0xFFF0, 0)[x & 3])
     t.l("TY")
-    # seguida: el bufer B (0x3000) son 192 lineas mas; la mitad de abajo de 2 jugadores (0x1800), 96
     for y in range(0x4800 // 64 + 256): t.d((y >> 4) * 0x400 + (y & 15) * 2)
     return t
 
@@ -89,7 +77,6 @@ def codigo(org):
         p.o("A -= ##01; %s = A; A += bF3; X = prog[A]; %s = X; %s = #0x8000; ret" % (c, k, u))
     p.l("acaba")
     p.o("- = STK; bra 0x02B8")
-    # carga del poligono: vertices en a08 (hacia delante) y a90 (hacia atras), los dos en anillo de 8
     p.l("carga")
     p.o("r0 = ##07; (r0) = PM4")
     V = ((0x08, 0x90), (0x0A, 0x96), (0x0C, 0x94), (0x0E, 0x92))
@@ -112,8 +99,6 @@ def codigo(org):
     p.o("cmp a76; braP lento; cmp aF2; braZ nulo; A = ST; A &= aE8; A |= ##03; ST = A; bra color")
     p.l("nulo"); p.o("ret")
     p.l("lento"); p.o("bra 0x00B7")
-    # viene del recorte original. Si un vertice pasa de +-16384, el recorte puede desbordar y dejar x fuera de las tablas: ese
-    # poligono lo pinta la rutina original, que lo aguanta (sin esto, el SVP se cuelga)
     p.l("listas")
     for k in range(8, 16): p.o("A = a%02X; shl; A ^= a%02X; braN duda" % (k, k))
     p.o("bra buenas"); p.l("duda")
@@ -141,7 +126,7 @@ def proyecta(org, cara):
         p.l("v%d" % i)
         p.o("A = (r1-%%); A -= b10; cmp b1D; braN c%d; X = A; Y = #0x400; A = P; A += bF3; X = prog[A]; Y = (r1-%%)" % i)
         p.o("A = P; shl; Y = A; shr; shr; A += Y; (r2-%); Y = (r1-%); A = P; shl; (r2-%) = A".replace("(r2-%);", "(r2-%) = A;"))
-    p.l("v4")                                   # de lejos, muchos quedan con altura 0: no pintan nada, fuera antes de ordenarlos
+    p.l("v4")
     p.o("A &= ##00; A = a09; cmp a0B; braNZ alto4; cmp a0D; braNZ alto4; cmp a0F; braNZ alto4; ret"); p.l("alto4")
     p.o("A = aEC; A &= ##40; braZ 0x00FC")
     for w in cara: p.d(w, "la cuenta de $01A5")

@@ -1,9 +1,4 @@
-"""mapa.py ROM [salida.s]: el mapa de la carrera, fijo, en un solo dibujo con sus rivales (lo lanza construir.py).
-
-En VR el mapa son 9 sprites y cada rival otro: 25, y en una línea caben 16, así que se comían las nubes o el propio mapa. Ahora
-`mapa_spr` (veinte.s) pinta los rivales sobre el dibujo en la RAM y todo son 4 sprites. Aquí se saca de la ROM el dibujo de cada
-circuito en su orientación fija (y en espejo) y los puntos de los rivales, ya desplazados de 0 a 7 puntos.
-El dibujo de Medium trae restos de las curvas del final, rayas sueltas y trazos dobles: `limpia` los borra."""
+"""mapa.py ROM_ORIGINAL -> mapa.s: el mapa del circuito, a partir de los dibujos de tu ROM. Lo lanza construir.py."""
 import os
 import sys
 
@@ -43,7 +38,6 @@ def limpia(rom):
 
 
 def dibujo(rom, c, espejo):
-    """512x512, en coordenadas de sprite, con el jugador en su sitio de VR."""
     def u(a, n=2): return int.from_bytes(rom[a:a + n], "big")
     k, tabla = FIJA[c], u(0x2C1AC + 4 * c, 4)
     o1, o2 = u(tabla + 2 * (k % 36)), u(tabla + 2 * (k % 36) + 2)

@@ -1,4 +1,4 @@
-"""ssp.py: ensamblador minimo del SSP1601 con notacion legible (la de des.py). Prog(org): p.o('A = aF0'), p.l('etiqueta')."""
+"""ssp.py: ensamblador mínimo del SSP1601. Prog(org): p.o('A = aF0'), p.l('etiqueta')."""
 import re
 R = {n: i for i, n in enumerate("- X Y A ST STK PC P PM0 PM1 PM2 XST PM4 e13 PMC AL".split())}
 M = {"": 0, "++": 1, "-%": 2, "+%": 3}

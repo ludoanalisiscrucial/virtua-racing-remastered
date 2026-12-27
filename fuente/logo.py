@@ -1,7 +1,4 @@
-"""logo.py [salida.s] [prueba.png]: el logo de LudoAnálisis Crucial para la pantalla que va entre las letras de SEGA y la intro.
-
-Escribe logo.s (lo incluye veinte.s): la pantalla entera, 256x224 puntos, con el logo centrado y debajo el nombre y la VERSION del
-hack; 15 colores de la Mega Drive, en teselas de 8x8 sin repetir, y su mapa de 32x28. Se lanza a mano si cambia algo."""
+"""logo.py -> logo.s: el logo del canal y la versión. Se lanza a mano si se cambia."""
 import collections
 import os
 import sys
@@ -11,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ORIGEN = os.path.join(AQUI, "..", "recursos", "logo-ludoanalisis-crucial-800.png")
-VERSION = "HACK v0.993"
+VERSION = "HACK v0.9993"
 FUENTE = os.path.join(AQUI, "..", "recursos", "bangers-latin-400-normal.ttf")
 LADO, RADIO, ARO = 160, 377, 14                 # radio del aro negro en el original y ancho del filo claro que lo separa del fondo
 

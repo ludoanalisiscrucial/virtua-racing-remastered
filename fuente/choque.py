@@ -1,9 +1,4 @@
-"""choque.py [salida.s] [prueba.wav]: el sonido de la escena de los bolos, sintetizado: el motor que se acerca, el golpe, los bolos
-que caen y la E que da en la cámara.
-
-Escribe choque.s (lo incluye veinte.s; se lanza a mano). Formato de las muestras de VR: 4 bits por punto, primero el alto; cada
-valor es un salto (SALTOS) que el Z80 suma al anterior, desde 128, a unos 7350 puntos por segundo. Los saltos se eligen todos a la
-vez (Viterbi) para que el error total sea el menor posible."""
+"""choque.py [salida.s] [salida.wav] -> choque.s: el sonido de los bolos, sintetizado. Se lanza a mano si se cambia."""
 import os
 import sys
 import wave
@@ -63,12 +58,14 @@ def codifica(y):
 
 def main(sal, wav=None):
     y = sonido(); y = y[:len(y) // 120 * 120]       # trozos enteros de 60 bytes
+    y = np.concatenate([y, np.full(240, 128.)])     # y dos de silencio: el juego va una mitad por delante y al acabar puede meterlos
     s = codifica(y); x = 128 + np.cumsum(SALTOS[s])
     print(len(s) // 2, "bytes; ruido %.1f dB" % (10 * np.log10(((y - 128) ** 2).mean() / ((x - y) ** 2).mean())))
     b = s[::2] << 4 | s[1::2]
     t = ["| Lo escribe choque.py (no tocar a mano): el sonido de los bolos.", '        .section .p0bca00,"ax"', "choque:"]
-    t += ["        .byte   " + ", ".join(map(str, b[i:i + 30])) for i in range(0, len(b), 30)]
-    t += ["choque_fin:", '        .section .nuevo,"ax"']
+    t += ["        .byte   " + ", ".join(map(str, b[i:i + 30])) for i in range(0, len(b) - 120, 30)]
+    t += ["choque_fin:"] + ["        .byte   " + ", ".join(map(str, b[i:i + 30])) for i in range(len(b) - 120, len(b), 30)]
+    t += ['        .section .nuevo,"ax"']
     with open(sal, "w", encoding="utf-8", newline="\n") as f: f.write("\n".join(t) + "\n")
     if wav:
         w = wave.open(wav, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(HZ); w.writeframes(((x - 128) * 250).astype("<i2").tobytes()); w.close()
