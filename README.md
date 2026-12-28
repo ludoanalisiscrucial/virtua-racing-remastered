@@ -231,7 +231,7 @@ this one has not been tested there yet.
 **Measured on real hardware**, with earlier builds: one player in Big Forest (v0.992), **18.5 fps** on average (worst 5 seconds: 16.0) on the Mega Drive and
 **20.0 fps** (worst: 20.0) on MiSTer; two players (v0.9991, capped at 15), **14.9 fps** on MiSTer.
 
-**If you try it, please tell us** in the [English topic on Telegram](https://t.me/ludoanalisiscrucial/15), in an issue or in the video comments: your
+**If you try it, please tell us** on [Telegram](https://t.me/ludoanalisiscrucial/87), in an issue or in the video comments: your
 device and how it runs. A photo of the data screen helps a lot.
 
 ### About the patch
