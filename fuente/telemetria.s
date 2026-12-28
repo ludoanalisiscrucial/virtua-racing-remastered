@@ -80,8 +80,13 @@ encender_fija:
         bcs.s   1b
 2:      jmp     encender
         .balign 2
+        .ifdef CLASICA
+l_letra: LISTA  16, 0x1F7420, T_NUBES
+l_nubes: LISTA  4, 0x1F7820, T_NUBES+T_PEQUE
+        .else
 l_letra: LISTA  40, 0x1F6F20, 0x738
 l_nubes: LISTA  36, 0x1F7420, 0x4CE
+        .endif
 | nubes_sat: sus sprites, con la imagen que acaba de cambiar
 nubes_sat:
         cmpi.w  #1,MODO
@@ -94,7 +99,7 @@ nubes_sat:
         move.w  0xFFD8D4,%d4
         bset    #4,%d4
         move.w  %d4,(%a5)
-        COPIA   0x28, NUBES_SPR, 0x7208, 0x83
+        COPIA   0x28, NUBES_SPR, 0x7200+8*PRI_NUBE, 0x83
         move.w  0xFFD8D4,(%a5)
 9:      rts
         .equ LEJOS_DOS, 900
@@ -147,8 +152,10 @@ marcha_spr:
         bne     9f
         cmpi.w  #0x0101,0xFF8002
         bne     9f
+        .ifndef CLASICA
         tst.b   0xFFD30F
         beq     9f
+        .endif
         move.w  0xFF907C,%d0
         addq.w  #1,%d0
         cmp.b   MARCHA_V,%d0
@@ -166,6 +173,41 @@ marcha_spr:
 9:      rts
 | sprite0: la marcha, o nada en automático. Lo ponen los dos sitios que rehacen la tabla
 sprite0:
+        .ifdef CLASICA
+        rts
+marcador_c:
+        lea     0xFF8004,%a1
+        .set    n, 0
+        .rept   39
+        bset    #7,n(%a1)
+        .set    n, n+8
+        .endr
+        COPIA   0xA0, 0xFF8000, 0x7200, 0x83
+        COPIA   0x10, 0xFF81B8, 0x73B8, 0x83
+        move.w  0xFFD8D4,(%a5)
+        move.l  #0x73D20003,(%a5)       | tamaño y enlace del sprite 58, el último
+        move.w  0xFF81D2,%d0
+        tst.w   NUBES
+        beq.s   1f
+        addi.w  #PRI_NUBE,%d0
+1:      move.w  %d0,(%a6)
+        movea.l 0xFFDAD8,%a1
+        cmpa.l  AGUJA_V,%a1
+        beq.s   9f
+        move.l  %a1,AGUJA_V
+        move.w  %d4,(%a5)
+        move.l  #0x93819401,(%a5)
+        move.l  (%a1)+,(%a5)
+        move.w  (%a1)+,(%a5)
+        move.w  #0x5580,(%a5)
+        move.w  #0x83,0xFFFFD8D6.w
+        move.w  0xFFFFD8D6.w,(%a5)
+        move.w  0xFFFFD8D4.w,(%a5)
+        move.l  #0x55800003,(%a5)
+        movea.l (%a1)+,%a1
+        move.l  (%a1),(%a6)
+9:      rts
+        .endif
         move.l  #0x72000003,(%a5)
         tst.b   0xFFD30F
         beq.s   1f
@@ -291,6 +333,9 @@ tel_dos:
 tel_mando:                              | D0 = botones del mando 1
         cmpi.l  #0x24D2E,0xFF0002       | 2 jugadores: cualquiera de los dos mandos
         bne.s   2f
+        .ifdef CLASICA
+        bra.s   8f
+        .endif
         tst.b   0xFFD8CE
         bmi.s   1f
         tst.b   %d0                     | START es el bit 7: vale con cualquier otro botón apretado
@@ -382,7 +427,11 @@ tel_pagina:
         move.l  %d0,(%a6)
         dbra    %d2,2b
 
-        TLIN    1,"VIRTUA RACING REMASTERED V0.9993"
+        .ifdef CLASICA
+        TLIN    1,"VIRTUA RACING REMASTERED V1.0.0 CLASSIC"
+        .else
+        TLIN    1,"VIRTUA RACING REMASTERED V1.0.0"
+        .endif
         TLIN    2,"TELEMETRIA: HAZ UNA FOTO Y MANDALA"
         TLIN    4,"MODO "
         cmpi.l  #0x24D2E,0xFF0002

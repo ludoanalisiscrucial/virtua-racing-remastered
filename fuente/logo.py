@@ -1,4 +1,4 @@
-"""logo.py -> logo.s: el logo del canal y la versión. Se lanza a mano si se cambia."""
+"""logo.py [--clasica] -> logo.s: el logo del canal y la versión. Se lanza a mano si se cambia."""
 import collections
 import os
 import sys
@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ORIGEN = os.path.join(AQUI, "..", "recursos", "logo-ludoanalisis-crucial-800.png")
-VERSION = "HACK v0.9993"
+CLASICA = "--clasica" in sys.argv
+VERSION = "HACK v1.0.0" + " - CLASSIC HUD" * CLASICA
 FUENTE = os.path.join(AQUI, "..", "recursos", "bangers-latin-400-normal.ttf")
 LADO, RADIO, ARO = 160, 377, 14                 # radio del aro negro en el original y ancho del filo claro que lo separa del fondo
 
@@ -49,4 +50,5 @@ def main(sal, png=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "logo.s"), *sys.argv[2:3])
+    a = [x for x in sys.argv[1:] if x != "--clasica"]
+    main(a[0] if a else os.path.join(AQUI, "logo.s"), *a[1:2])

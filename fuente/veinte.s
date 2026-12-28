@@ -52,7 +52,20 @@
         .equ SUBE_SUELO, 16
         .equ COLOR_SUELO, 0xAA00
         .equ NUBES,    VARS+0xF6       | las nubes están en la tabla de sprites
+        .ifdef CLASICA
+        .equ T_NUBES,  0x5ED           | una sola nube grande (la otra, del revés) y la pequeña
+        .equ T_PEQUE,  0x764-0x5ED
+        .equ T_A,      0x738           | las 38 teselas propias de la imagen A
+        .equ T_MAPA,   0x780           | la mitad de abajo del mapa
+        .equ AGUJA_V,  FRANJA          | la aguja que está copiada
+        .equ PRI_NUBE, 40
+        .else
         .equ T_NUBES,  0x4CE           | sus patrones: hueco que dejó el reparto nuevo de la imagen
+        .equ T_PEQUE,  32
+        .equ T_A,      0x680
+        .equ T_MAPA,   0x6A7
+        .equ PRI_NUBE, 1
+        .endif
         .equ N_NUBES,  10
         .equ NUBES_SPR, 0xFF8AC0
         .equ N_ALTAS,  5
@@ -871,11 +884,13 @@ despacho:
         cmpi.w  #20,ESTADO
         beq   9f
         movem.l %d0-%d7/%a0-%a4,-(%sp)
+        .ifndef CLASICA
         tst.w   ESTADO                  | una vez por paso, tras el estado 0 (el más corto)
         bne.s   5f
         cmpi.w  #1,MODO
         bne.s   5f
         bsr     texto
+        .endif
 5:      bsr     trabajo
         movem.l (%sp)+,%d0-%d7/%a0-%a4
         tst.w   ATRASO
@@ -924,7 +939,7 @@ celdas:
         .long   0x4ACA0003
         .word   \dos+1
         .endm
-celdas_nuevas: CELDAS 0x8680, 0x8396
+celdas_nuevas: CELDAS 0x8000+T_A, 0x8396
 celdas_vr:     CELDAS 0x397, 0x397
 
 prioridad:
@@ -1036,7 +1051,7 @@ a_1:    LISTA   136, 0x300000, 0x001
         LISTA   132, 0x301100, 0x089
 a_2:    LISTA   132, 0x302180, 0x10D
         LISTA   58, 0x303200, 0x191
-a_2b:   LISTA   38, 0x303940, 0x680
+a_2b:   LISTA   38, 0x303940, T_A
 a_3:    LISTA   136, 0x303E00, 0x3BD
         LISTA   136, 0x304F00, 0x445
 b_1:    LISTA   136, 0x306000, 0x1CC
@@ -1332,6 +1347,10 @@ dma_carrera:
         movea.l P_DACC,%a1
         bsr     copiar
         move.w  FONDO,(%a5)
+        cmpi.w  #4,%d0
+        bne.s   1f
+        jsr     paleta
+1:
         movea.l P_DACC,%a1
         lea     22(%a1),%a1             | la otra mitad
         bsr     copiar
@@ -1347,18 +1366,9 @@ dma_carrera:
         beq     12f
         bra     13f
 11:
-        tst.b   0xFFD862                | y la paleta, si ha cambiado
-        beq     14f
-        move.w  0xFFD8D4,%d4
-        bset    #4,%d4
-        move.w  %d4,(%a5)
-        move.l  #0x93409400,(%a5)
-        move.l  #0x954096C2,(%a5)
-        move.w  #0x977F,(%a5)
-        move.w  #0xC000,(%a5)
-        move.w  #0x80,0xFFD8D6
-        move.w  0xFFD8D6,(%a5)
-        move.w  0xFFD8D4,(%a5)
+        cmpi.w  #20,ESTADO
+        bne.s   14f
+        jsr     paleta
 14:     tst.b   0xFFD865
         beq     22f
         cmpi.w  #2,MODO
@@ -1373,10 +1383,12 @@ dma_carrera:
         bra     4f
 20:     cmpi.w  #0x0C,%d0               | intro: el trozo de una vez
         beq     11b
-        movea.l P_DACC,%a1
-        bsr     copiar
         cmpi.w  #4,%d0
-        beq     11b
+        bne.s   1f
+        jsr     trozo_partido
+        bra     11b
+1:      movea.l P_DACC,%a1
+        bsr     copiar
         tst.w   %d0
         beq     4f
         move.l  #0x40000010,(%a5)       | cambio de imagen, con el fondo donde mira la cámara
@@ -1457,11 +1469,13 @@ marcador:
         move.w  %d0,FONDO
         move.w  %a0,%d0
         jsr     filas
+        .ifndef CLASICA
         lea     salpicadero,%a1
         move.l  #0x6C400003,(%a5)
         .rept   16
         move.l  (%a1)+,(%a6)
         .endr
+        .endif
         bra     2f
 10:     lea     l_letra,%a1
         cmpi.w  #2,SUBIR
@@ -1471,14 +1485,14 @@ marcador:
         bsr     copiar
         move.w  %d4,(%a5)
         bra     2f
-1:      tst.w   LIBRE
-        beq.s   5f
-        addq.w  #1,TURNO
-        moveq   #3,%d0
-        and.w   TURNO,%d0
-        bne.s   5f
-        COPIA   0x80, 0xFFB1A0, 0x58A0, 0x83
-        bra     3f
+1:
+        .ifdef CLASICA
+        move.l  0xFFDAD8,%d0
+        cmp.l   AGUJA_V,%d0
+        bne     3f
+        .endif
+        jsr     tiempo_vuelta
+        bne     3f
 5:      move.w  MAPA,%d0
         beq     2f
         subq.w  #1,MAPA
@@ -1491,9 +1505,23 @@ marcador:
         bra     2f
 0:      COPIA   0xB0, 0xFF8760, 0x7660, 0x83
         bra     2f
-7:      COPIA   0xA0, 0xFF88C0, 0x77C0, 0x83
+7:
+        .ifdef CLASICA
+        COPIA   0x60, 0xFF88C0, 0x77C0, 0x83    | 4 teselas menos: detrás va la mitad de abajo de Expert
+        .else
+        COPIA   0xA0, 0xFF88C0, 0x77C0, 0x83
+        .endif
         bra     2f
 1:      subq.w  #2,%d0
+        .ifdef CLASICA
+        beq.s   0f
+        bcs.s   2f
+        COPIA   0x100, 0xFF8600, 0x7000, 0x83
+        bra     2f
+0:      cmpi.w  #2,0xFFD8FC
+        bne.s   2f
+        COPIA   0xC0, 0xFF8800, 0x7880, 0x83
+        .else
         beq.s   0f
         bcs.s   7f
         COPIA   0xB0, 0xFF8600, 0x54E0, 0x83
@@ -1501,17 +1529,8 @@ marcador:
 0:      COPIA   0xB0, 0xFF8760, 0x5640, 0x83
         bra.s   2f
 7:      COPIA   0x80, 0xFF88C0, 0x57A0, 0x83
+        .endif
 2:
-        tst.w   LIBRE
-        bne     3f
-        tst.w   0xFFD254
-        beq     3f
-        move.l  #0x93809400,(%a5)
-        move.l  #0x95D096D8,(%a5)
-        move.w  #0x977F,(%a5)
-        move.w  0xFFD254,(%a5)
-        move.w  0xFFD256,0xFFD8D6
-        move.w  0xFFD8D6,(%a5)
 3:      cmpi.w  #0x0101,0xFF8002
         beq     0f
         clr.w   NUBES
@@ -1523,7 +1542,11 @@ marcador:
         COPIA   0x100, 0xFF8000, 0x7200, 0x83
         move.w  0xFFD8D4,(%a5)
         bra     4f
-0:      .irp    n, 31,32,33,34,35,36,37,38           | los de los avisos no traen prioridad; los del mapa, sí
+0:
+        .ifdef CLASICA
+        jsr     marcador_c
+        .else
+        .irp    n, 31,32,33,34,35,36,37,38           | los de los avisos no traen prioridad; los del mapa, sí
         bset    #7,0xFF8004+8*\n
         .endr
         COPIA   0x24, 0xFF80F8, 0x72F8, 0x83    | con el marcador: avisos y tu punto (31-39) y el mapa (55-58)
@@ -1538,9 +1561,13 @@ marcador:
         tst.w   NUBES
         bne     4f                      | (el 0 ya enlaza con las nubes, y la última con el 31)
         jsr     sprite0
+        .endif
 4:
 franjas:
         jsr     marcha_spr
+        .ifdef CLASICA
+        rts
+        .else
         cmpi.w  #4,D8E4
         bne.s   9f
         tst.b   D86C
@@ -1563,6 +1590,7 @@ franjas:
         move.l  (%a1)+,(%a6)
         .endr
 9:      rts
+        .endif
 
 mapa:
         SI_NO_CARRERA 1f
@@ -1639,7 +1667,7 @@ mapa_spr:
         addi.w  #32,%d6
         move.w  %d6,(%a1)+
         move.w  (%a4)+,(%a1)+
-        move.w  #0x86A7,(%a1)+
+        move.w  #0x8000+T_MAPA,(%a1)+
         subi.w  #32,%d5
         move.w  %d5,(%a1)+
         move.w  %d6,(%a1)+
@@ -1940,7 +1968,14 @@ dma_vr:
         move.w  0xFFFFD8D4.w,(%a5)
         movem.l %d0/%d4/%a1,-(%sp)
         jsr     0xFF0018
-        move.b  #0,0xFFFFD865.w
+        tst.w   PAL_PEND
+        beq.s   3f
+        cmpi.b  #0xC0,0xC00008
+        bcs.s   3f
+        cmpi.b  #0xF3,0xC00008
+        bcc.s   3f
+        jsr     paleta
+3:      move.b  #0,0xFFFFD865.w
         bset    #6,0xFFFFD8D5.w
         move.w  0xFFFFD8D4.w,(%a5)
         movem.l (%sp)+,%d0/%d4/%a1
@@ -2295,6 +2330,18 @@ escribir:
         .word   \y+128, \tam+\enlace, 0x4000+T_NUBES+\dibujo
         .endm
 nubes_tabla:
+        .ifdef CLASICA
+        NUBE    46, 0x0D00, 41, 0
+        NUBE    46, 0x0D00, 42, 8
+        NUBE    50, 0x0D00, 43, 0x808
+        NUBE    50, 0x0D00, 44, 0x800
+        NUBE    64, 0x0C00, 45, T_PEQUE
+        NUBE    68, 0x0C00, 46, T_PEQUE
+        NUBE    62, 0x0D00, 47, 0x808
+        NUBE    62, 0x0D00, 48, 0x800
+        NUBE    72, 0x0C00, 49, T_PEQUE
+        NUBE    74, 0x0C00, 0, T_PEQUE
+        .else
         NUBE    20, 0x0D00, 2, 0
         NUBE    20, 0x0D00, 3, 8
         NUBE    36, 0x0D00, 4, 16
@@ -2305,6 +2352,7 @@ nubes_tabla:
         NUBE    52, 0x0D00, 9, 24
         NUBE    62, 0x0C00, 10, 32
         NUBE    70, 0x0C00, 0, 32
+        .endif
 nubes_x: .word  40, 72, 270, 302, 420, 30, 190, 222, 330, 460
 
 escribir_datos:
@@ -2544,6 +2592,7 @@ logo_canal:
         dbra    %d6,3b
 4:      lea     negro,%a3
         bsr.s   hacia
+        jsr     borde
         lea     0xFFFF8480.w,%a1
         move.l  #0xC0000000,(%a5)       | hace caso a START
         moveq   #31,%d1
@@ -2559,6 +2608,7 @@ hacia:  moveq   #7,%d6
         dbra    %d5,2b
         lea     0xFFFF8480.w,%a1
         movea.l %a3,%a2
+        jsr     borde
         move.l  #0xC0000000,(%a5)
         moveq   #15,%d5
 3:      move.w  (%a1),%d0
@@ -2767,10 +2817,10 @@ coches_riv:
         .endr
 
 trozo2_y_0c:
-        jsr     0x258E2
-        cmpi.l  #0x30416,0xFF0002       | menú de modos: lo del trabajo 0x10
+        cmpi.l  #0x30416,0xFF0002       | menú de modos: además, lo del trabajo 0x10
         bne.s   1f
-        jmp     0x25E6C
-1:      rts
+        jmp     trozo_menu
+1:      jmp     0x258E2
         .include "telemetria.s"
+        .include "paleta.s"
         .include "dos.s"

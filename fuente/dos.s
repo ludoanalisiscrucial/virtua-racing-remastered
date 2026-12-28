@@ -5,6 +5,12 @@
         .equ LUZ_D,     LETRA+25        | dos luces por tesela: apagadas, 1 y 2 amarillas, 1 y 2 rojas
         .equ APAGADA,   VARS+0x3A
 
+        .ifdef CLASICA
+        .section .p01e200,"ax"
+linea_dos:
+dma_dos:
+        rte
+        .else
         .section .p024ca2,"ax"          | al empezar, con la pantalla apagada: jsr $2C4BC (6 bytes)
         jsr     dos_carga
         .section .p024d36,"ax"          | despacho del estado (10 bytes)
@@ -156,10 +162,7 @@ dma_dos:
 1:      move.w  0xFFD8D4,%d4
         bset    #4,%d4
         move.w  %d4,(%a5)
-        tst.b   0xFFD862
-        beq.s   1f
-        COPIA   0x40, 0xFF8480, 0x0000+0xC000, 0x80
-1:      COPIA   0x180, 0xFFB5DC, 0x6C3C, 0x83
+        COPIA   0x180, 0xFFB5DC, 0x6C3C, 0x83
         bra     7f
 4:      movea.l 12(%a0),%a1             | el último, con el cambio de imagen
         jsr     copiar
@@ -170,6 +173,7 @@ dma_dos:
         bne.s   1f
         movea.l (%a0),%a1
         jsr     copiar
+        jsr     paleta
 1:
 dos_sprites:
         move.w  0xFFD8D4,%d4
@@ -193,7 +197,10 @@ dos_sprites:
         move.w  #224+128,(%a6)
         move.l  #0x73520003,(%a5)                       | y de la bandera (42) a los puntos (49): sin las vueltas
         move.w  #0x0531,(%a6)
-6:      lea     FRANJA,%a1
+6:      cmpi.w  #4,D8DE
+        beq.s   1f
+        jsr     paleta
+1:      lea     FRANJA,%a1
         move.l  #0x40400003,(%a5)       | plano A, filas 1 y 26: las de la imagen A…
         bsr.s   10f
         move.l  #0x46800003,(%a5)
@@ -354,3 +361,4 @@ dos_dibujos:
         .long   0x11111111, 0x11111111, 0x11111111, 0x44484448, 0x44484448, 0x44484448, 0x44484448, 0x44484448
         .long   0x11111111, 0x11111111, 0x11111111, 0x99987778, 0x99987778, 0x99987778, 0x99987778, 0x99987778
         .long   0x11111111, 0x11111111, 0x11111111, 0x99989998, 0x99989998, 0x99989998, 0x99989998, 0x99989998
+        .endif

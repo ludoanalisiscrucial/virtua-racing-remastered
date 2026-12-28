@@ -1,4 +1,4 @@
-"""mapa.py ROM_ORIGINAL -> mapa.s: el mapa del circuito, a partir de los dibujos de tu ROM. Lo lanza construir.py."""
+"""mapa.py ROM_ORIGINAL [--clasica] -> mapa.s: el mapa del circuito, a partir de los dibujos de tu ROM. Lo lanza construir.py."""
 import os
 import sys
 
@@ -66,7 +66,7 @@ def teselas(im):                        # por columnas, 4 bits por punto; el tra
     return b"".join(bytes(im[y, x + i] << 4 | im[y, x + i + 1] for y in range(h) for i in range(0, 8, 2)) for x in range(0, w, 8))
 
 
-def main(rom, sal):
+def main(rom, sal, clasica=False):
     rom = bytearray(open(rom, "rb").read()); limpia(rom)
     t = ["| Lo escribe mapa.py (no tocar a mano): el mapa fijo de la carrera.", '        .section .nuevo,"ax"', "        .even",
          "| orientación; suma para la posición de los sprites de VR (x, y); esquina del lienzo (x, y); ancho y alto de la mitad de abajo,",
@@ -79,10 +79,12 @@ def main(rom, sal):
             q = im[y0 - my:y0 - my + 8 * h, x0 - mx:x0 - mx + 8 * w]
             assert q.sum() == im.sum() and x.max() - x0 + mx + 3 < 8 * w and y.max() - y0 + my + 3 <= 8 * h, "el mapa no cabe"
             a, b = w - 5 << 2, h - 5
-            t += [f"        .word   {(FIJA[c] * 65536 + 71) // 72}, {128 + ESQUINA[0] - x0}, {128 + ESQUINA[1] - y0}, "
-                  f"{128 + ESQUINA[0] - mx}, {128 + ESQUINA[1] - my}, {w}, {h - 4}, 0",
+            ex, ey = (252 - 8 * w, 184 - 8 * h) if clasica else ESQUINA
+            ultimo = (0x8784 if h == 5 else 0x87C4) if clasica else 0x86A7 + 4 * (h - 4)
+            t += [f"        .word   {(FIJA[c] * 65536 + 71) // 72}, {128 + ex - x0}, {128 + ey - y0}, "
+                  f"{128 + ex - mx}, {128 + ey - my}, {w}, {h - 4}, 0",
                   f"        .long   mapa_{c}{e}", f"        .word   0x0F00+56, {(a | 3) << 8}+57, {(12 | b) << 8}+58, {(a | b) << 8}, "
-                  f"{0x86A7 + 4 * (h - 4)}, 0"]
+                  f"{ultimo}, 0"]
             datos += [f"mapa_{c}{e}:"] + bytes_s(teselas(q[:32]) + teselas(q[32:]))
     datos.append("puntos:                                 | 4 colores x 8 desplazamientos x 5 filas: máscara y puntos, izquierda y derecha")
     for q in range(4):
@@ -97,4 +99,5 @@ def main(rom, sal):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "mapa.s"))
+    a = [x for x in sys.argv[1:] if x != "--clasica"]
+    main(a[0], a[1] if len(a) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "mapa.s"), "--clasica" in sys.argv)

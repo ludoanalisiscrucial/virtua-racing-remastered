@@ -1,5 +1,5 @@
-"""construir.py ROM_ORIGINAL --salida CARPETA --sgdk CARPETA: primer paso. Hace falta SGDK (https://github.com/Stephane-D/SGDK), por su ensamblador
-de 68000. Deja en la carpeta vr_20fps.bin, una ROM intermedia; siguen consola.py y rapido.py. Las ROM parcheadas no se comparten."""
+"""construir.py ROM_ORIGINAL --salida CARPETA --sgdk CARPETA [--clasica]: primer paso. Hace falta SGDK (https://github.com/Stephane-D/SGDK), por su
+ensamblador de 68000. Deja en la carpeta vr_20fps.bin, una ROM intermedia; siguen consola.py y rapido.py. Las ROM parcheadas no se comparten."""
 import argparse, os, re, struct, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -7,8 +7,6 @@ BIN = ""                                # SGDK/bin, lo pone main()
 NUEVO = 0x1F4000
 HUECO_SVP = (0x00F08A, 0x018000)        # hueco de 0xFF dentro del espacio de programa del SVP ($7845-$C000 en palabras)
 ESPERADO = {
-    0x024CA2: "4eb90002c4bc",
-    0x024D36: "3038d8de227b00044ed1",
     0x002728: "0c040007",
     0x003176: "08300007",
     0x001DF4: "4c000f84",
@@ -17,6 +15,8 @@ ESPERADO = {
     0x0203D4: "4a38d86566fa",
     0x02D56E: "0c38001ad86466f8",
     0x024D2E: "0c38001ad86466f8",
+    0x024CA2: "4eb90002c4bc",
+    0x024D36: "3038d8de227b00044ed1",
     0x02516A: "0c38001ad86466f8",
     0x02569A: "0c38001ad86466f8",
     0x02514A: "33f8d90a0030fe0823fc0002516a00ff0002",
@@ -84,6 +84,7 @@ def main():
     ap.add_argument("--salida", default=AQUI)
     ap.add_argument("--solo-svp", action="store_true",
                     help="solo los cambios del programa del SVP, sobre el juego original: tiene que verse idéntico")
+    ap.add_argument("--clasica", action="store_true", help="el marcador original encima de la imagen")
     ap.add_argument("--sgdk", default=os.environ.get("GDK", ""), help="carpeta de SGDK (por defecto, la variable GDK)")
     o = ap.parse_args()
     global BIN
@@ -95,9 +96,9 @@ def main():
     subprocess.run([sys.executable, os.path.join(AQUI, "pintado.py"), o.rom], check=True)
     subprocess.run([sys.executable, os.path.join(AQUI, "coches.py")], check=True)
     subprocess.run([sys.executable, os.path.join(AQUI, "bolos.py")], check=True)
-    subprocess.run([sys.executable, os.path.join(AQUI, "mapa.py"), o.rom], check=True)
+    subprocess.run([sys.executable, os.path.join(AQUI, "mapa.py"), o.rom] + ["--clasica"] * o.clasica, check=True)
     obj = os.path.join(o.salida, "veinte.o")
-    correr("as", "-m68000", "-a=" + os.path.join(o.salida, "veinte.lst"), "-o", obj, "veinte.s")
+    correr("as", "-m68000", "-a=" + os.path.join(o.salida, "veinte.lst"), "-o", obj, *["--defsym", "CLASICA=1"] * o.clasica, "veinte.s")
     # secciones del objeto → guion del enlazador
     secs = re.findall(r"^\s*\d+\s+(\.p[0-9a-fA-F]{6}|\.nuevo)\s", correr("objdump", "-h", obj), re.M)
     ld = os.path.join(o.salida, "veinte.ld")
